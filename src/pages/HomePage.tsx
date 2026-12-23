@@ -116,11 +116,11 @@ export const HomePage: React.FC = () => {
 
   const lookbookTiles = [
     { img: IMAGES.ethnic1, label: 'Dhakai Muslin Jamdani', link: '/product/dhakai-blush-muslin-jamdani-saree' },
-    { img: IMAGES.dress1, label: 'Rosewood Silk Midi', link: '/product/rosewood-silk-draped-midi-dress' },
+    { img: IMAGES.dress1, label: 'Rosewood Organza Midi', link: '/product/rosewood-silk-draped-midi-dress' },
     { img: IMAGES.bags1, label: 'Margaux Handbag', link: '/product/margaux-structured-rosewood-handbag' },
-    { img: IMAGES.jewellery1, label: 'Baroque Pearl Necklace', link: '/product/baroque-pearl-rose-gold-necklace' },
-    { img: IMAGES.beauty1, label: 'Velvet Rosewood Lip', link: '/product/velvet-rosewood-matte-lipstick' },
-    { img: IMAGES.shoes1, label: 'Camille Slingbacks', link: '/product/camille-blush-suede-slingback-heels' },
+    { img: IMAGES.jewellery1, label: 'Lumina Crescent Necklace', link: '/product/lumina-crescent-layered-gold-necklace' },
+    { img: IMAGES.beauty1, label: 'Velvet Crimson Lip Duo', link: '/product/velvet-rosewood-matte-lipstick' },
+    { img: IMAGES.shoes1, label: 'Camille Ivory Heels', link: '/product/camille-ivory-pointed-court-heels' },
   ];
 
   return (

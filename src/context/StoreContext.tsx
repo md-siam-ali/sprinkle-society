@@ -45,7 +45,7 @@ import {
   verifyPassword,
 } from '../utils/security';
 
-const STORAGE_KEY = 'sprinkle_society_state_v1';
+const STORAGE_KEY = 'sprinkle_society_state_v2';
 
 export interface ToastMessage {
   id: string;
