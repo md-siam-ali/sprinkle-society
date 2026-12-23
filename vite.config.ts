@@ -9,6 +9,7 @@ export default defineConfig({
       output: {
         manualChunks: {
           vendor: ['react', 'react-dom', 'react-router-dom'],
+          motion: ['framer-motion', 'lenis', 'embla-carousel-react', 'vaul', 'sonner'],
           charts: ['recharts'],
           icons: ['lucide-react'],
         },

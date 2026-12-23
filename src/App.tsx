@@ -1,6 +1,7 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { StoreProvider } from './context/StoreContext';
+import { UIProvider } from './context/UIContext';
 import { Layout } from './components/Layout';
 import { RoleGuard } from './components/RoleGuard';
 
@@ -35,7 +36,8 @@ import {
 export function App() {
   return (
     <StoreProvider>
-      <BrowserRouter>
+      <UIProvider>
+        <BrowserRouter>
         <Routes>
           <Route element={<Layout />}>
             {/* Public Storefront */}
@@ -102,7 +104,8 @@ export function App() {
             <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Routes>
-      </BrowserRouter>
+        </BrowserRouter>
+      </UIProvider>
     </StoreProvider>
   );
 }

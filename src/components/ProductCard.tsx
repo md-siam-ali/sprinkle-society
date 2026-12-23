@@ -1,8 +1,10 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Heart, ShoppingBag, Star } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Eye, Heart, ShoppingBag, Star } from 'lucide-react';
 import { Product } from '../types';
 import { useStore } from '../context/StoreContext';
+import { useUI } from '../context/UIContext';
 import { formatBDT, getDiscountPercent, getEffectivePrice } from '../utils/format';
 import { EditorialImage } from './EditorialImage';
 
@@ -13,6 +15,7 @@ interface ProductCardProps {
 
 export const ProductCard: React.FC<ProductCardProps> = ({ product, layout = 'grid' }) => {
   const { wishlist, toggleWishlist, addToCart, categories, sellers } = useStore();
+  const { openQuickView, openMiniCart } = useUI();
   const isWishlisted = wishlist.includes(product.id);
   const discountPct = getDiscountPercent(product.price, product.discountPrice);
   const effectivePrice = getEffectivePrice(product.price, product.discountPrice);
@@ -27,6 +30,13 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, layout = 'gri
     const chosenSize = availableVariant?.size || product.sizes[0] || 'Standard';
     const chosenColor = availableVariant?.color || product.colors[0]?.name || 'Default';
     addToCart(product.id, chosenSize, chosenColor, 1);
+    openMiniCart();
+  };
+
+  const handleQuickView = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    openQuickView(product);
   };
 
   const handleWishlist = (e: React.MouseEvent) => {
@@ -139,19 +149,31 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, layout = 'gri
           )}
         </div>
 
-        {/* Wishlist Heart */}
-        <button
-          type="button"
-          onClick={handleWishlist}
-          aria-label={isWishlisted ? 'Remove from wishlist' : 'Save to wishlist'}
-          className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 hover:bg-white border border-[#F1E3E6] flex items-center justify-center transition-colors"
-        >
-          <Heart
-            className={`w-4 h-4 transition-colors ${
-              isWishlisted ? 'fill-[#B76E79] text-[#B76E79]' : 'text-[#1A1A1A] hover:text-[#B76E79]'
-            }`}
-          />
-        </button>
+        {/* Wishlist Heart & Quick View */}
+        <div className="absolute top-3 right-3 flex flex-col gap-1.5">
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.85 }}
+            onClick={handleWishlist}
+            aria-label={isWishlisted ? 'Remove from wishlist' : 'Save to wishlist'}
+            className="w-8 h-8 rounded-full bg-white/95 hover:bg-white border border-[#F1E3E6] flex items-center justify-center transition-colors shadow-xs"
+          >
+            <Heart
+              className={`w-4 h-4 transition-colors ${
+                isWishlisted ? 'fill-[#B76E79] text-[#B76E79]' : 'text-[#1A1A1A] hover:text-[#B76E79]'
+              }`}
+            />
+          </motion.button>
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.88 }}
+            onClick={handleQuickView}
+            aria-label={`Quick view ${product.name}`}
+            className="w-8 h-8 rounded-full bg-white/95 hover:bg-white border border-[#F1E3E6] flex items-center justify-center text-[#1A1A1A] hover:text-[#B76E79] opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-all shadow-xs"
+          >
+            <Eye className="w-4 h-4" />
+          </motion.button>
+        </div>
 
         {/* Desktop hover Add to Cart */}
         <div className="hidden md:block absolute inset-x-3 bottom-3 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">

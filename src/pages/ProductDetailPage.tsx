@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import useEmblaCarousel from 'embla-carousel-react';
+import { motion } from 'framer-motion';
 import {
   Heart,
   ShoppingBag,
@@ -14,8 +16,11 @@ import {
   Check,
   Minus,
   Plus,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
+import { useUI } from '../context/UIContext';
 import { ProductCard } from '../components/ProductCard';
 import { EditorialImage } from '../components/EditorialImage';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
@@ -38,12 +43,14 @@ export const ProductDetailPage: React.FC = () => {
     addReview,
     currentUser,
   } = useStore();
+  const { openMiniCart } = useUI();
 
   const product = products.find((p) => p.slug === slug);
 
   useDocumentTitle(product ? product.name : 'Piece Not Found', product?.description);
 
   const [activeImage, setActiveImage] = useState(0);
+  const [galleryRef, galleryApi] = useEmblaCarousel({ loop: true });
   const [selectedColor, setSelectedColor] = useState('');
   const [selectedSize, setSelectedSize] = useState('');
   const [quantity, setQuantity] = useState(1);
@@ -58,15 +65,25 @@ export const ProductDetailPage: React.FC = () => {
   const [revError, setRevError] = useState('');
 
   useEffect(() => {
+    if (!galleryApi) return;
+    const onSelect = () => setActiveImage(galleryApi.selectedScrollSnap());
+    galleryApi.on('select', onSelect);
+    return () => {
+      galleryApi.off('select', onSelect);
+    };
+  }, [galleryApi]);
+
+  useEffect(() => {
     if (product) {
       setActiveImage(0);
+      galleryApi?.scrollTo(0, true);
       const firstAvail = product.variants.find((v) => v.stock > 0);
       setSelectedColor(firstAvail?.color || product.colors[0]?.name || '');
       setSelectedSize(firstAvail?.size || product.sizes[0] || '');
       setQuantity(1);
       trackProductView(product.id);
     }
-  }, [product?.id, trackProductView]);
+  }, [product?.id, trackProductView, galleryApi]);
 
   if (!product) {
     return (
@@ -109,6 +126,7 @@ export const ProductDetailPage: React.FC = () => {
 
   const handleAddToCart = () => {
     addToCart(product.id, selectedSize, selectedColor, quantity);
+    openMiniCart();
   };
 
   const handleBuyNow = () => {
@@ -154,24 +172,50 @@ export const ProductDetailPage: React.FC = () => {
 
       {/* Main Product Section */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
-        {/* Image Gallery */}
+        {/* Embla Swipeable Image Gallery */}
         <div className="lg:col-span-6 space-y-4">
-          <div
-            className="group relative aspect-[3/4] rounded-[8px] overflow-hidden border border-[#F1E3E6] bg-[#FFF8F9] cursor-zoom-in"
-            onClick={() => setZoomOpen(true)}
-          >
-            <EditorialImage
-              src={product.images[activeImage] || product.images[0]}
-              alt={product.name}
-              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-            />
+          <div className="group relative aspect-[3/4] rounded-[8px] overflow-hidden border border-[#F1E3E6] bg-[#FFF8F9]">
+            <div className="overflow-hidden h-full cursor-zoom-in" ref={galleryRef} onClick={() => setZoomOpen(true)}>
+              <div className="flex h-full">
+                {product.images.map((img, idx) => (
+                  <div key={idx} className="flex-[0_0_100%] min-w-0 h-full">
+                    <EditorialImage
+                      src={img}
+                      alt={`${product.name} view ${idx + 1}`}
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
             {discountPct > 0 && (
-              <span className="absolute top-4 left-4 bg-[#B76E79] text-white text-xs uppercase tracking-[0.14em] px-2.5 py-1 rounded-[6px]">
+              <span className="absolute top-4 left-4 bg-[#B76E79] text-white text-xs uppercase tracking-[0.14em] px-2.5 py-1 rounded-[6px] pointer-events-none">
                 Save {discountPct}%
               </span>
             )}
+            {product.images.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={(e) => { e.stopPropagation(); galleryApi?.scrollPrev(); }}
+                  aria-label="Previous photo"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 border border-[#F1E3E6] flex items-center justify-center text-[#1A1A1A] hover:text-[#B76E79]"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => { e.stopPropagation(); galleryApi?.scrollNext(); }}
+                  aria-label="Next photo"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 border border-[#F1E3E6] flex items-center justify-center text-[#1A1A1A] hover:text-[#B76E79]"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </>
+            )}
             <button
               type="button"
+              onClick={() => setZoomOpen(true)}
               aria-label="Zoom product image"
               className="absolute bottom-4 right-4 bg-white/90 border border-[#F1E3E6] rounded-full p-2 text-[#1A1A1A] hover:text-[#B76E79]"
             >
@@ -185,7 +229,10 @@ export const ProductDetailPage: React.FC = () => {
                 <button
                   key={idx}
                   type="button"
-                  onClick={() => setActiveImage(idx)}
+                  onClick={() => {
+                    setActiveImage(idx);
+                    galleryApi?.scrollTo(idx);
+                  }}
                   className={`aspect-[3/4] rounded-[6px] overflow-hidden border transition-all ${
                     activeImage === idx ? 'border-[#B76E79] ring-1 ring-[#B76E79]' : 'border-[#F1E3E6] opacity-75 hover:opacity-100'
                   }`}
@@ -427,13 +474,18 @@ export const ProductDetailPage: React.FC = () => {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id as typeof activeTab)}
-                className={`pb-3.5 text-xs uppercase tracking-[0.18em] border-b-2 transition-colors ${
-                  activeTab === tab.id
-                    ? 'border-[#B76E79] text-[#B76E79] font-medium'
-                    : 'border-transparent text-[#6B6B6B] hover:text-[#1A1A1A]'
+                className={`relative pb-3.5 text-xs uppercase tracking-[0.18em] transition-colors ${
+                  activeTab === tab.id ? 'text-[#B76E79] font-medium' : 'text-[#6B6B6B] hover:text-[#1A1A1A]'
                 }`}
               >
                 {tab.label}
+                {activeTab === tab.id && (
+                  <motion.span
+                    layoutId="pdp-tab-underline"
+                    className="absolute left-0 right-0 bottom-0 h-[2px] bg-[#B76E79]"
+                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                  />
+                )}
               </button>
             ))}
           </div>

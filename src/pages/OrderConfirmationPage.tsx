@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import confetti from 'canvas-confetti';
 import { CheckCircle2, Printer, Truck, ArrowRight } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
@@ -11,6 +12,22 @@ export const OrderConfirmationPage: React.FC = () => {
   useDocumentTitle(`Order Confirmed ${orderNumber || ''}`);
 
   const order = orders.find((o) => o.orderNumber === orderNumber);
+
+  useEffect(() => {
+    if (!order) return;
+    const prefersReduced =
+      typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+
+    confetti({
+      particleCount: 55,
+      spread: 68,
+      origin: { y: 0.55 },
+      colors: ['#B76E79', '#E8CFD4', '#F1E3E6', '#D8A2AC', '#FFFFFF'],
+      ticks: 180,
+      scalar: 0.85,
+    });
+  }, [order?.orderNumber]);
 
   if (!order) {
     return (

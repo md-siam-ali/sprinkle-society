@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import { toast } from 'sonner';
 import {
   Address,
   BlogPost,
@@ -279,11 +280,13 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   }, [state]);
 
   const showToast = useCallback((message: string, type: ToastMessage['type'] = 'success') => {
-    const id = generateId('toast');
-    setToasts((prev) => [...prev, { id, message, type }]);
-    setTimeout(() => {
-      setToasts((prev) => prev.filter((t) => t.id !== id));
-    }, 3600);
+    if (type === 'error') {
+      toast.error(message);
+    } else if (type === 'info') {
+      toast.info(message);
+    } else {
+      toast.success(message);
+    }
   }, []);
 
   const dismissToast = useCallback((id: string) => {

@@ -4,9 +4,9 @@
 export const IMAGES = {
   // Hero & Editorial Campaign Banners
   heroMain: 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1800&q=85',
-  heroSecond: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1800&q=85',
+  heroSecond: 'https://images.unsplash.com/photo-1469334031218-e382a71b716b?auto=format&fit=crop&w=1800&q=85',
   bannerEid: '/images/cat-ethnic.jpg',
-  bannerWedding: 'https://images.unsplash.com/photo-1583391733956-6c78276477e2?auto=format&fit=crop&w=1400&q=85',
+  bannerWedding: 'https://images.unsplash.com/photo-1594552072238-b8a33785b261?auto=format&fit=crop&w=1800&q=85',
   bannerSale: 'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1400&q=85',
   bannerOffice: 'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=1400&q=85',
   bannerBeauty: 'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=1400&q=85',
@@ -22,9 +22,9 @@ export const IMAGES = {
   // Ethnic & Traditional (including bespoke generated jamdani saree!)
   ethnic1: '/images/cat-ethnic.jpg',
   ethnic2: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=900&q=85',
-  ethnic3: 'https://images.unsplash.com/photo-1583391733956-6c78276477e2?auto=format&fit=crop&w=900&q=85',
+  ethnic3: 'https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?auto=format&fit=crop&w=900&q=85',
   ethnic4: 'https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?auto=format&fit=crop&w=900&q=85',
-  ethnic5: 'https://images.unsplash.com/photo-1583391733981-8498408ee4b6?auto=format&fit=crop&w=900&q=85',
+  ethnic5: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=900&q=85',
   ethnic6: 'https://images.unsplash.com/photo-1594744803329-e58b31de8bf5?auto=format&fit=crop&w=900&q=85',
 
   // Western Wear
@@ -73,7 +73,7 @@ export const IMAGES = {
   // Skincare & Hair
   skincare1: 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=900&q=85',
   skincare2: 'https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=900&q=85',
-  skincare3: 'https://images.unsplash.com/photo-1570194065650-d99fb4b38b15?auto=format&fit=crop&w=900&q=85',
+  skincare3: 'https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=900&q=85',
   skincare4: 'https://images.unsplash.com/photo-1608248597279-f99d160bfcbc?auto=format&fit=crop&w=900&q=85',
   skincare5: 'https://images.unsplash.com/photo-1598440947619-2c35fc9aa908?auto=format&fit=crop&w=900&q=85',
 
@@ -98,8 +98,9 @@ export const IMAGES = {
   lifestyle5: 'https://images.unsplash.com/photo-1616486029423-aaa4789e8c9a?auto=format&fit=crop&w=900&q=85',
 };
 
+// Clean text-free editorial blush-ivory backdrop fallback (zero text inside images)
 export const FALLBACK_SVG =
   'data:image/svg+xml;utf8,' +
   encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" fill="none"><rect width="600" height="800" fill="#FFF8F9"/><rect x="28" y="28" width="544" height="744" stroke="#F1E3E6" stroke-width="2"/><circle cx="300" cy="360" r="3" fill="#B76E79"/><circle cx="288" cy="366" r="2" fill="#B76E79"/><circle cx="312" cy="366" r="2" fill="#B76E79"/><text x="300" y="420" text-anchor="middle" fill="#B76E79" font-family="Georgia, serif" font-size="22" letter-spacing="6">SPRINKLE SOCIETY</text></svg>`
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" fill="none"><defs><linearGradient id="g" x1="0" y1="0" x2="1200" y2="800" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF8F9"/><stop offset="1" stop-color="#F1E3E6"/></linearGradient></defs><rect width="1200" height="800" fill="url(#g)"/></svg>`
   );

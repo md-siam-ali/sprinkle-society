@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { Drawer } from 'vaul';
 import { SlidersHorizontal, LayoutGrid, List, X, Star, RotateCcw } from 'lucide-react';
 import { Product } from '../types';
 import { useStore } from '../context/StoreContext';
@@ -425,28 +426,31 @@ export const ProductCatalogView: React.FC<ProductCatalogViewProps> = ({
         </div>
       </div>
 
-      {/* Mobile Filter Drawer */}
-      {mobileFilterOpen && (
-        <div className="fixed inset-0 z-[80] lg:hidden">
-          <div className="fixed inset-0 bg-black/40" onClick={() => setMobileFilterOpen(false)} />
-          <div className="fixed inset-y-0 right-0 w-[86%] max-w-sm bg-white p-6 overflow-y-auto shadow-xl">
-            <div className="flex items-center justify-between mb-6">
-              <h3 className="font-serif text-xl text-[#1A1A1A]">Filters</h3>
+      {/* Vaul Swipeable Mobile Bottom Sheet Filter Drawer */}
+      <Drawer.Root open={mobileFilterOpen} onOpenChange={setMobileFilterOpen}>
+        <Drawer.Portal>
+          <Drawer.Overlay className="fixed inset-0 bg-black/45 backdrop-blur-[2px] z-[80] lg:hidden" />
+          <Drawer.Content className="fixed bottom-0 inset-x-0 z-[85] lg:hidden bg-white rounded-t-[16px] border-t border-[#F1E3E6] max-h-[86vh] flex flex-col outline-none">
+            <div className="mx-auto w-11 h-1.5 rounded-full bg-[#E2C7CC] my-3 shrink-0" />
+            <div className="px-6 pb-3 flex items-center justify-between border-b border-[#F1E3E6]">
+              <Drawer.Title className="font-serif text-xl text-[#1A1A1A]">Refine Selection</Drawer.Title>
               <button type="button" onClick={() => setMobileFilterOpen(false)} aria-label="Close filters">
-                <X className="w-5 h-5" />
+                <X className="w-5 h-5 text-[#6B6B6B]" />
               </button>
             </div>
-            {filterPanel}
-            <button
-              type="button"
-              onClick={() => setMobileFilterOpen(false)}
-              className="mt-6 w-full btn-primary py-3 text-xs uppercase tracking-[0.16em]"
-            >
-              Show {filtered.length} Results
-            </button>
-          </div>
-        </div>
-      )}
+            <div className="flex-1 overflow-y-auto px-6 py-5">{filterPanel}</div>
+            <div className="p-4 border-t border-[#F1E3E6] bg-[#FFF8F9]">
+              <button
+                type="button"
+                onClick={() => setMobileFilterOpen(false)}
+                className="w-full btn-primary py-3 text-xs uppercase tracking-[0.16em]"
+              >
+                Show {filtered.length} Results
+              </button>
+            </div>
+          </Drawer.Content>
+        </Drawer.Portal>
+      </Drawer.Root>
     </div>
   );
 };

@@ -16,7 +16,10 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
+import { useUI } from '../context/UIContext';
 import { CURATED_COLLECTIONS } from '../data/categories';
+import { AnimatePresence, motion } from 'framer-motion';
+import { LUXURY_EASE } from './MotionPrimitives';
 import { BrandLogo } from './BrandLogo';
 import { formatBDT, getEffectivePrice } from '../utils/format';
 
@@ -29,6 +32,7 @@ export const Header: React.FC = () => {
     currentUser,
     siteSettings,
   } = useStore();
+  const { openMiniCart } = useUI();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -257,18 +261,25 @@ export const Header: React.FC = () => {
                 )}
               </Link>
 
-              <Link
-                to="/cart"
+              <button
+                type="button"
+                onClick={openMiniCart}
                 className="relative p-2 text-[#1A1A1A] hover:text-[#B76E79] transition-colors"
-                aria-label="Shopping Bag"
+                aria-label="Open Shopping Bag"
               >
                 <ShoppingBag className="w-[19px] h-[19px]" />
                 {cartCount > 0 && (
-                  <span className="absolute top-0.5 right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[#B76E79] text-white text-[10px] flex items-center justify-center">
+                  <motion.span
+                    key={cartCount}
+                    initial={{ scale: 0.6 }}
+                    animate={{ scale: 1 }}
+                    transition={{ type: 'spring', stiffness: 450, damping: 18 }}
+                    className="absolute top-0.5 right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[#B76E79] text-white text-[10px] flex items-center justify-center"
+                  >
                     {cartCount}
-                  </span>
+                  </motion.span>
                 )}
-              </Link>
+              </button>
 
               <Link
                 to={accountLink}
@@ -297,8 +308,15 @@ export const Header: React.FC = () => {
         </div>
 
         {/* Desktop 12-Category Editorial Mega Menu */}
+        <AnimatePresence>
         {megaOpen && (
-          <div className="hidden lg:block absolute left-0 right-0 top-full bg-white border-b border-[#F1E3E6] shadow-lg">
+          <motion.div
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.22, ease: LUXURY_EASE }}
+            className="hidden lg:block absolute left-0 right-0 top-full bg-white border-b border-[#F1E3E6] shadow-lg"
+          >
             <div className="max-w-7xl mx-auto px-8 py-8 grid grid-cols-12 gap-8">
               {/* Left Column: 12 Main Categories */}
               <div className="col-span-3 border-r border-[#F1E3E6] pr-4 max-h-[420px] overflow-y-auto">
@@ -379,8 +397,9 @@ export const Header: React.FC = () => {
                 </div>
               </div>
             </div>
-          </div>
+          </motion.div>
         )}
+        </AnimatePresence>
       </header>
 
       {/* Mobile Slide-Over Drawer */}
