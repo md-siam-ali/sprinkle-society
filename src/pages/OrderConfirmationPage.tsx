@@ -3,6 +3,8 @@ import { Link, useParams } from 'react-router-dom';
 import confetti from 'canvas-confetti';
 import { CheckCircle2, Printer, Truck, ArrowRight } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
+import { IMAGES } from '../data/images';
+import { PageBanner } from '../components/PageBanner';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { formatBDT, formatDate } from '../utils/format';
 
@@ -41,7 +43,16 @@ export const OrderConfirmationPage: React.FC = () => {
   }
 
   return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-14">
+    <div>
+      <PageBanner
+        eyebrow="Thank You for Shopping"
+        title={`Order ${order.orderNumber} Confirmed`}
+        subtitle="Your curated pieces are being prepared with signature tissue wrap and boutique care."
+        image={IMAGES.lifestyle4}
+        align="center"
+        compact
+      />
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12">
       <div className="bg-white border border-[#F1E3E6] rounded-[8px] p-8 sm:p-10">
         <div className="text-center border-b border-[#F1E3E6] pb-8">
           <div className="w-14 h-14 rounded-full bg-[#FFF8F9] border border-[#F1E3E6] flex items-center justify-center mx-auto text-[#B76E79]">
@@ -129,6 +140,7 @@ export const OrderConfirmationPage: React.FC = () => {
             Continue Shopping <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
+      </div>
       </div>
     </div>
   );

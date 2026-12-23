@@ -17,7 +17,9 @@ import {
   Eye,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
+import { IMAGES } from '../data/images';
 import { ProductCard } from '../components/ProductCard';
+import { PageBanner } from '../components/PageBanner';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { formatBDT, formatDate } from '../utils/format';
 import { isStrongPassword } from '../utils/security';
@@ -181,20 +183,25 @@ export const CustomerDashboardPage: React.FC = () => {
   ];
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#F1E3E6] pb-6 mb-8">
-        <div>
-          <p className="editorial-label text-[#B76E79]">Customer Sanctuary</p>
-          <h1 className="font-serif text-3xl sm:text-4xl text-[#1A1A1A] mt-1">Welcome, {currentUser.name}</h1>
-        </div>
-        <button
-          type="button"
-          onClick={() => { logout(); navigate('/'); }}
-          className="btn-secondary px-4 py-2 text-xs uppercase tracking-[0.14em] inline-flex items-center gap-2 self-start sm:self-auto"
-        >
-          <LogOut className="w-3.5 h-3.5" /> Sign Out
-        </button>
-      </div>
+    <div>
+      <PageBanner
+        eyebrow="Customer Sanctuary"
+        title={`Welcome, ${currentUser.name}`}
+        subtitle={`Member since ${formatDate(currentUser.joinedAt)} · ${currentUser.rewardPoints.toLocaleString()} Society Reward Points`}
+        image={IMAGES.dress2}
+        compact
+        rightSlot={
+          <button
+            type="button"
+            onClick={() => { logout(); navigate('/'); }}
+            className="px-4 py-2.5 rounded-[8px] border border-white/70 bg-white/10 backdrop-blur-sm text-white hover:bg-white hover:text-[#1A1A1A] text-xs uppercase tracking-[0.14em] inline-flex items-center gap-2 transition-colors"
+          >
+            <LogOut className="w-3.5 h-3.5" /> Sign Out
+          </button>
+        }
+      />
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-12">
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* Sidebar Navigation */}
@@ -769,6 +776,7 @@ export const CustomerDashboardPage: React.FC = () => {
             </form>
           )}
         </div>
+      </div>
       </div>
     </div>
   );

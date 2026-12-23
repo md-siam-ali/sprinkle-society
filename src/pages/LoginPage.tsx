@@ -2,7 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Eye, EyeOff, Lock, Mail, ShieldCheck, ShoppingBag, Store, ArrowRight } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
+import { IMAGES } from '../data/images';
 import { BrandLogo } from '../components/BrandLogo';
+import { EditorialImage } from '../components/EditorialImage';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { getLoginLockoutRemainingMs } from '../utils/security';
 
@@ -85,8 +87,14 @@ export const LoginPage: React.FC = () => {
           : '';
 
   return (
-    <div className="min-h-[82vh] bg-[#FFF8F9] py-14 px-4">
-      <div className="max-w-md mx-auto bg-white border border-[#F1E3E6] rounded-[8px] p-8 sm:p-10">
+    <div className="relative min-h-[84vh] flex items-center justify-center py-14 px-4 overflow-hidden bg-[#1A1A1A]">
+      <EditorialImage
+        src={IMAGES.heroMain}
+        alt="Sprinkle Society Editorial Backdrop"
+        className="absolute inset-0 w-full h-full object-cover object-center"
+      />
+      <div className="absolute inset-0 bg-[#1A1A1A]/55 backdrop-blur-[2px]" />
+      <div className="relative z-10 w-full max-w-md mx-auto bg-white/97 backdrop-blur border border-[#F1E3E6] rounded-[10px] shadow-2xl p-8 sm:p-10">
         <div className="text-center mb-7">
           <div className="flex justify-center mb-4">
             <BrandLogo variant="icon" tone="rose" />

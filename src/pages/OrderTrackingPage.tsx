@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { Check, Package, Search, Truck, Home, ClipboardCheck } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
+import { IMAGES } from '../data/images';
+import { PageBanner } from '../components/PageBanner';
 import { OrderStatus } from '../types';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { formatBDT, formatDate } from '../utils/format';
@@ -42,15 +44,16 @@ export const OrderTrackingPage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-14">
-      <div className="text-center max-w-xl mx-auto mb-10">
-        <p className="editorial-label text-[#B76E79]">Live Shipment Status</p>
-        <h1 className="font-serif text-3xl sm:text-4xl text-[#1A1A1A] mt-2">Track Your Order</h1>
-        <p className="text-sm text-[#6B6B6B] mt-2">
-          Enter your Sprinkle Society order number or phone number to follow your parcel from atelier to doorstep.
-        </p>
-
-        <form onSubmit={handleSubmit} className="mt-6 flex flex-col sm:flex-row gap-2.5">
+    <div>
+      <PageBanner
+        eyebrow="Live Shipment Status"
+        title="Track Your Order"
+        subtitle="Enter your Sprinkle Society order number or phone number to follow your parcel from atelier to doorstep."
+        image={IMAGES.lifestyle4}
+        align="center"
+        breadcrumbs={[{ label: 'Home', to: '/' }, { label: 'Track Order' }]}
+      >
+        <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-2.5 max-w-xl mx-auto">
           <div className="relative flex-1">
             <Search className="w-4 h-4 text-[#6B6B6B] absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
@@ -58,7 +61,7 @@ export const OrderTrackingPage: React.FC = () => {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="e.g. SS-2026-8590 or +880 1712-345678"
-              className="w-full bg-white border border-[#F1E3E6] rounded-[8px] pl-10 pr-4 py-3 text-sm focus:border-[#B76E79] focus:outline-none"
+              className="w-full bg-white text-[#1A1A1A] border border-white/50 rounded-[8px] pl-10 pr-4 py-3 text-sm focus:border-[#B76E79] focus:outline-none"
             />
           </div>
           <button type="submit" className="btn-primary px-6 py-3 text-xs uppercase tracking-[0.16em]">
@@ -66,20 +69,22 @@ export const OrderTrackingPage: React.FC = () => {
           </button>
         </form>
 
-        <div className="mt-3 text-xs text-[#6B6B6B] flex flex-wrap justify-center gap-2">
-          <span>Demo orders:</span>
+        <div className="mt-3 text-xs text-white/80 flex flex-wrap justify-center gap-2">
+          <span>Sample orders:</span>
           {['SS-2026-8590', 'SS-2026-8412', 'SS-2026-8621'].map((num) => (
             <button
               key={num}
               type="button"
               onClick={() => { setQuery(num); setSearchParams({ order: num }); }}
-              className="text-[#B76E79] hover:underline"
+              className="text-[#F1E3E6] underline underline-offset-4 hover:text-white"
             >
               {num}
             </button>
           ))}
         </div>
-      </div>
+      </PageBanner>
+
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12">
 
       {activeQuery && !matchedOrder && (
         <div className="bg-[#FFF8F9] border border-[#F1E3E6] rounded-[8px] p-10 text-center">
@@ -170,6 +175,7 @@ export const OrderTrackingPage: React.FC = () => {
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 };

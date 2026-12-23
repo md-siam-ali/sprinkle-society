@@ -29,6 +29,7 @@ import {
   Tooltip,
 } from 'recharts';
 import { useStore } from '../context/StoreContext';
+import { PageBanner } from '../components/PageBanner';
 import { FAQItem, OrderStatus } from '../types';
 import { IMAGES } from '../data/images';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
@@ -212,20 +213,25 @@ export const AdminDashboardPage: React.FC = () => {
   ];
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#F1E3E6] pb-6 mb-8">
-        <div>
-          <p className="editorial-label text-[#B76E79]">Marketplace Governance</p>
-          <h1 className="font-serif text-3xl sm:text-4xl text-[#1A1A1A] mt-1">Admin Control Centre</h1>
-        </div>
-        <button
-          type="button"
-          onClick={() => { logout(); navigate('/'); }}
-          className="btn-secondary px-4 py-2 text-xs uppercase tracking-[0.14em] inline-flex items-center gap-2 self-start sm:self-auto"
-        >
-          <LogOut className="w-3.5 h-3.5" /> Sign Out
-        </button>
-      </div>
+    <div>
+      <PageBanner
+        eyebrow="Marketplace Governance"
+        title="Admin Control Centre"
+        subtitle="Manage women-led boutiques, product curation, orders, payouts, campaigns, and site settings."
+        image={IMAGES.heroMain}
+        compact
+        rightSlot={
+          <button
+            type="button"
+            onClick={() => { logout(); navigate('/'); }}
+            className="px-4 py-2.5 rounded-[8px] border border-white/70 bg-white/10 backdrop-blur-sm text-white hover:bg-white hover:text-[#1A1A1A] text-xs uppercase tracking-[0.14em] inline-flex items-center gap-2 transition-colors"
+          >
+            <LogOut className="w-3.5 h-3.5" /> Sign Out
+          </button>
+        }
+      />
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* Sidebar */}
@@ -1074,6 +1080,7 @@ export const AdminDashboardPage: React.FC = () => {
             </div>
           )}
         </div>
+      </div>
       </div>
     </div>
   );

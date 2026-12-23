@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ShieldCheck, Truck, CreditCard, Wallet, Banknote, CheckCircle2 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
+import { IMAGES } from '../data/images';
+import { PageBanner } from '../components/PageBanner';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { formatBDT, getEffectivePrice } from '../utils/format';
 
@@ -117,11 +119,20 @@ export const CheckoutPage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <div className="border-b border-[#F1E3E6] pb-6 mb-10">
-        <p className="editorial-label text-[#B76E79]">Secure Checkout</p>
-        <h1 className="font-serif text-3xl sm:text-4xl text-[#1A1A1A] mt-1.5">Complete Your Order</h1>
-      </div>
+    <div>
+      <PageBanner
+        eyebrow="Secure Checkout"
+        title="Complete Your Order"
+        subtitle="Encrypted nationwide checkout supporting Cash on Delivery, bKash, Nagad, and Cards."
+        image={IMAGES.bannerOffice}
+        compact
+        breadcrumbs={[
+          { label: 'Home', to: '/' },
+          { label: 'Bag', to: '/cart' },
+          { label: 'Checkout' },
+        ]}
+      />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
 
       <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-10">
         <div className="lg:col-span-7 space-y-8">
@@ -389,6 +400,7 @@ export const CheckoutPage: React.FC = () => {
           </div>
         </aside>
       </form>
+      </div>
     </div>
   );
 };

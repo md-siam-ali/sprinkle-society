@@ -2,7 +2,9 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Minus, Plus, Trash2, ShoppingBag, Tag, ArrowRight, Truck } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
+import { IMAGES } from '../data/images';
 import { EditorialImage } from '../components/EditorialImage';
+import { PageBanner } from '../components/PageBanner';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { formatBDT, getEffectivePrice } from '../utils/format';
 
@@ -47,22 +49,32 @@ export const CartPage: React.FC = () => {
 
   if (items.length === 0) {
     return (
-      <div className="max-w-3xl mx-auto px-4 py-20 text-center">
-        <div className="bg-[#FFF8F9] border border-[#F1E3E6] rounded-[8px] p-14">
-          <div className="w-14 h-14 rounded-full bg-white border border-[#F1E3E6] flex items-center justify-center mx-auto text-[#B76E79]">
-            <ShoppingBag className="w-6 h-6" />
-          </div>
-          <h1 className="font-serif text-3xl text-[#1A1A1A] mt-5">Your shopping bag is empty</h1>
-          <p className="text-sm text-[#6B6B6B] mt-2 max-w-md mx-auto">
-            Discover timeless silhouettes, handloom Jamdani sarees, fine pearls, and botanical beauty curated exclusively for her.
-          </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link to="/collection/new-arrivals" className="btn-primary px-7 py-3 text-xs uppercase tracking-[0.16em]">
-              Shop New Arrivals
-            </Link>
-            <Link to="/wishlist" className="btn-secondary px-7 py-3 text-xs uppercase tracking-[0.16em]">
-              View Wishlist
-            </Link>
+      <div>
+        <PageBanner
+          eyebrow="Your Selection"
+          title="Shopping Bag"
+          subtitle="Complimentary delivery nationwide on orders above ৳3,000."
+          image={IMAGES.bags1}
+          compact
+          breadcrumbs={[{ label: 'Home', to: '/' }, { label: 'Shopping Bag' }]}
+        />
+        <div className="max-w-3xl mx-auto px-4 py-16 text-center">
+          <div className="bg-[#FFF8F9] border border-[#F1E3E6] rounded-[8px] p-14">
+            <div className="w-14 h-14 rounded-full bg-white border border-[#F1E3E6] flex items-center justify-center mx-auto text-[#B76E79]">
+              <ShoppingBag className="w-6 h-6" />
+            </div>
+            <h2 className="font-serif text-3xl text-[#1A1A1A] mt-5">Your shopping bag is empty</h2>
+            <p className="text-sm text-[#6B6B6B] mt-2 max-w-md mx-auto">
+              Discover timeless silhouettes, handloom Jamdani sarees, fine pearls, and botanical beauty curated exclusively for her.
+            </p>
+            <div className="mt-8 flex flex-wrap justify-center gap-3">
+              <Link to="/collection/new-arrivals" className="btn-primary px-7 py-3 text-xs uppercase tracking-[0.16em]">
+                Shop New Arrivals
+              </Link>
+              <Link to="/wishlist" className="btn-secondary px-7 py-3 text-xs uppercase tracking-[0.16em]">
+                View Wishlist
+              </Link>
+            </div>
           </div>
         </div>
       </div>
@@ -70,13 +82,16 @@ export const CartPage: React.FC = () => {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <div className="border-b border-[#F1E3E6] pb-6 mb-8">
-        <p className="editorial-label text-[#B76E79]">Your Selection</p>
-        <h1 className="font-serif text-3xl sm:text-4xl text-[#1A1A1A] mt-1.5">
-          Shopping Bag ({items.reduce((s, i) => s + i.quantity, 0)})
-        </h1>
-      </div>
+    <div>
+      <PageBanner
+        eyebrow="Your Selection"
+        title={`Shopping Bag (${items.reduce((s, i) => s + i.quantity, 0)})`}
+        subtitle="Review your curated pieces, apply a promo code, and proceed to secure checkout."
+        image={IMAGES.bags1}
+        compact
+        breadcrumbs={[{ label: 'Home', to: '/' }, { label: 'Shopping Bag' }]}
+      />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
 
       {/* Free Delivery Progress */}
       <div className="mb-8 bg-[#FFF8F9] border border-[#F1E3E6] rounded-[8px] p-4 flex items-center gap-3 text-xs">
@@ -233,6 +248,7 @@ export const CartPage: React.FC = () => {
             </Link>
           </div>
         </aside>
+      </div>
       </div>
     </div>
   );

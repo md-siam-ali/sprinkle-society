@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { KeyRound } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
+import { IMAGES } from '../data/images';
+import { EditorialImage } from '../components/EditorialImage';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { isStrongPassword } from '../utils/security';
 
@@ -62,8 +64,14 @@ export const ForgotPasswordPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-[75vh] bg-[#FFF8F9] py-16 px-4">
-      <div className="max-w-md mx-auto bg-white border border-[#F1E3E6] rounded-[8px] p-8 sm:p-10">
+    <div className="relative min-h-[78vh] flex items-center justify-center py-16 px-4 overflow-hidden bg-[#1A1A1A]">
+      <EditorialImage
+        src={IMAGES.bannerWedding}
+        alt="Sprinkle Society Password Reset"
+        className="absolute inset-0 w-full h-full object-cover object-[center_20%]"
+      />
+      <div className="absolute inset-0 bg-[#1A1A1A]/55 backdrop-blur-[2px]" />
+      <div className="relative z-10 w-full max-w-md mx-auto bg-white/97 backdrop-blur border border-[#F1E3E6] rounded-[10px] shadow-2xl p-8 sm:p-10">
         <div className="text-center mb-7">
           <div className="w-12 h-12 rounded-full bg-[#FFF8F9] border border-[#F1E3E6] flex items-center justify-center mx-auto text-[#B76E79]">
             <KeyRound className="w-5 h-5" />

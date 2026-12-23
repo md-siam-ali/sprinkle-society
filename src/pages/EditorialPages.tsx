@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ChevronDown, Mail, MapPin, Phone, Search, ArrowLeft, Clock, Send } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { EditorialImage } from '../components/EditorialImage';
+import { PageBanner } from '../components/PageBanner';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { IMAGES } from '../data/images';
 import { formatDate } from '../utils/format';
@@ -12,17 +13,15 @@ export const AboutPage: React.FC = () => {
   useDocumentTitle('About Us');
   return (
     <div>
-      <section className="bg-[#FFF8F9] border-b border-[#F1E3E6] py-16 lg:py-20">
-        <div className="max-w-4xl mx-auto px-4 text-center">
-          <p className="editorial-label text-[#B76E79]">Our Philosophy</p>
-          <h1 className="font-serif text-4xl sm:text-5xl text-[#1A1A1A] mt-2">Made for Her, Loved by Her</h1>
-          <p className="text-base text-[#6B6B6B] mt-5 leading-relaxed">
-            Sprinkle Society was founded in Dhaka with a singular belief: women deserve a serene, trustworthy digital
-            sanctuary where Bangladesh’s finest handloom heritage, modern western tailoring, authentic beauty, and
-            independent women-led ateliers stand shoulder to shoulder with global luxury standards.
-          </p>
-        </div>
-      </section>
+      <PageBanner
+        eyebrow="Our Philosophy"
+        title="Made for Her, Loved by Her"
+        subtitle="Sprinkle Society was founded in Dhaka with a singular belief: women deserve a serene, trustworthy digital sanctuary where Bangladesh’s finest handloom heritage, modern western tailoring, authentic beauty, and women-led ateliers stand shoulder to shoulder."
+        image={IMAGES.ethnic1}
+        imagePosition="object-[center_18%]"
+        align="center"
+        breadcrumbs={[{ label: 'Home', to: '/' }, { label: 'About Us' }]}
+      />
 
       <section className="max-w-6xl mx-auto px-4 sm:px-6 py-16 grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
         <div className="aspect-[4/5] rounded-[8px] overflow-hidden border border-[#F1E3E6]">
@@ -78,14 +77,16 @@ export const ContactPage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-      <div className="text-center max-w-xl mx-auto mb-12">
-        <p className="editorial-label text-[#B76E79]">Client Concierge</p>
-        <h1 className="font-serif text-4xl text-[#1A1A1A] mt-2">We Would Love to Hear From You</h1>
-        <p className="text-sm text-[#6B6B6B] mt-2">
-          Questions about sizing, styling, delivery, or opening a boutique? Our Dhaka team replies within 4 business hours.
-        </p>
-      </div>
+    <div>
+      <PageBanner
+        eyebrow="Client Concierge"
+        title="We Would Love to Hear From You"
+        subtitle="Questions about sizing, styling, delivery, or opening a boutique? Our Dhaka team replies within 4 business hours."
+        image={IMAGES.lifestyle1}
+        align="center"
+        breadcrumbs={[{ label: 'Home', to: '/' }, { label: 'Contact' }]}
+      />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
         <div className="lg:col-span-5 space-y-5">
@@ -130,6 +131,7 @@ export const ContactPage: React.FC = () => {
           </button>
         </form>
       </div>
+      </div>
     </div>
   );
 };
@@ -145,11 +147,16 @@ export const FAQPage: React.FC = () => {
   const visibleFaqs = cat === 'All' ? faqs : faqs.filter((f) => f.category === cat);
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-14">
-      <div className="text-center mb-10">
-        <p className="editorial-label text-[#B76E79]">Client Assistance</p>
-        <h1 className="font-serif text-4xl text-[#1A1A1A] mt-2">Frequently Asked Questions</h1>
-      </div>
+    <div>
+      <PageBanner
+        eyebrow="Client Assistance"
+        title="Frequently Asked Questions"
+        subtitle="Everything you need to know about orders, nationwide delivery, returns, payments, and boutique selling."
+        image={IMAGES.western2}
+        align="center"
+        breadcrumbs={[{ label: 'Home', to: '/' }, { label: 'FAQ' }]}
+      />
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-14">
 
       <div className="flex flex-wrap justify-center gap-2 mb-8">
         {cats.map((c) => (
@@ -188,6 +195,7 @@ export const FAQPage: React.FC = () => {
           );
         })}
       </div>
+      </div>
     </div>
   );
 };
@@ -198,14 +206,16 @@ export const BlogListPage: React.FC = () => {
   useDocumentTitle('The Style Journal');
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-      <div className="text-center max-w-2xl mx-auto mb-12">
-        <p className="editorial-label text-[#B76E79]">The Journal</p>
-        <h1 className="font-serif text-4xl sm:text-5xl text-[#1A1A1A] mt-2">Stories, Styling & Rituals</h1>
-        <p className="text-sm text-[#6B6B6B] mt-3">
-          Editorial styling guides, heritage weave preservation, and dermatologist-backed beauty rituals.
-        </p>
-      </div>
+    <div>
+      <PageBanner
+        eyebrow="The Journal"
+        title="Stories, Styling & Rituals"
+        subtitle="Editorial styling guides, heritage weave preservation, and dermatologist-backed beauty rituals."
+        image={IMAGES.bannerBeauty}
+        align="center"
+        breadcrumbs={[{ label: 'Home', to: '/' }, { label: 'Journal' }]}
+      />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         {blogPosts.map((post) => (
@@ -239,6 +249,7 @@ export const BlogListPage: React.FC = () => {
             </div>
           </Link>
         ))}
+      </div>
       </div>
     </div>
   );
@@ -299,14 +310,16 @@ export const BlogPostPage: React.FC = () => {
 export const SizeGuidePage: React.FC = () => {
   useDocumentTitle('Women’s Size Guide');
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-14 space-y-10">
-      <div className="text-center max-w-2xl mx-auto">
-        <p className="editorial-label text-[#B76E79]">Fit & Measurements</p>
-        <h1 className="font-serif text-4xl text-[#1A1A1A] mt-2">Women’s Size Guide</h1>
-        <p className="text-sm text-[#6B6B6B] mt-2">
-          All measurements are taken in inches. For tailored pieces or ethnic wear, if you fall between two sizes we recommend sizing up for breathable ease.
-        </p>
-      </div>
+    <div>
+      <PageBanner
+        eyebrow="Fit & Measurements"
+        title="Women’s Size Guide"
+        subtitle="All measurements are taken in inches. For tailored pieces or ethnic wear, if you fall between two sizes we recommend sizing up for breathable ease."
+        image={IMAGES.dress1}
+        align="center"
+        breadcrumbs={[{ label: 'Home', to: '/' }, { label: 'Size Guide' }]}
+      />
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-14 space-y-10">
 
       <div className="bg-white border border-[#F1E3E6] rounded-[8px] p-6 overflow-x-auto">
         <h2 className="font-serif text-2xl text-[#1A1A1A] mb-4">Dresses, Kurtis & Western Wear</h2>
@@ -361,6 +374,7 @@ export const SizeGuidePage: React.FC = () => {
             <li><strong className="text-[#1A1A1A]">EU 40:</strong> Foot length 25.6 cm</li>
           </ul>
         </div>
+      </div>
       </div>
     </div>
   );
@@ -435,17 +449,33 @@ export const PolicyPage: React.FC<{
 
   useDocumentTitle(map.title);
 
+  const policyImage =
+    type === 'shipping'
+      ? IMAGES.lifestyle2
+      : type === 'privacy'
+        ? IMAGES.skincare1
+        : type === 'terms'
+          ? IMAGES.accessories1
+          : IMAGES.lifestyle5;
+
   return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-14">
-      <p className="editorial-label text-[#B76E79]">{map.eyebrow}</p>
-      <h1 className="font-serif text-4xl text-[#1A1A1A] mt-2 pb-6 border-b border-[#F1E3E6]">{map.title}</h1>
-      <div className="mt-8 space-y-8">
-        {map.sections.map((s) => (
-          <section key={s.heading}>
-            <h2 className="font-serif text-2xl text-[#1A1A1A]">{s.heading}</h2>
-            <p className="text-sm text-[#6B6B6B] mt-2.5 leading-relaxed">{s.body}</p>
-          </section>
-        ))}
+    <div>
+      <PageBanner
+        eyebrow={map.eyebrow}
+        title={map.title}
+        image={policyImage}
+        compact
+        breadcrumbs={[{ label: 'Home', to: '/' }, { label: map.title }]}
+      />
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-14">
+        <div className="space-y-8">
+          {map.sections.map((s) => (
+            <section key={s.heading}>
+              <h2 className="font-serif text-2xl text-[#1A1A1A]">{s.heading}</h2>
+              <p className="text-sm text-[#6B6B6B] mt-2.5 leading-relaxed">{s.body}</p>
+            </section>
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -459,38 +489,43 @@ export const NotFoundPage: React.FC = () => {
   useDocumentTitle('Page Not Found');
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-20 text-center">
-      <p className="editorial-label text-[#B76E79]">404 · Page Not Found</p>
-      <h1 className="font-serif text-4xl sm:text-5xl text-[#1A1A1A] mt-2">This Page Has Stepped Out</h1>
-      <p className="text-sm text-[#6B6B6B] mt-3">
-        The piece or page you’re looking for may have moved. Search our catalogue or explore a department below.
-      </p>
-
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (q.trim()) navigate(`/search?q=${encodeURIComponent(q.trim())}`);
-        }}
-        className="mt-7 flex gap-2 max-w-md mx-auto"
+    <div>
+      <PageBanner
+        eyebrow="404 · Page Not Found"
+        title="This Page Has Stepped Out"
+        subtitle="The piece or page you’re looking for may have moved. Search our catalogue or explore a department below."
+        image={IMAGES.dress5}
+        align="center"
       >
-        <div className="relative flex-1">
-          <Search className="w-4 h-4 text-[#6B6B6B] absolute left-3.5 top-1/2 -translate-y-1/2" />
-          <input
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Search dresses, sarees, bags..."
-            className="w-full border border-[#F1E3E6] rounded-[8px] pl-10 pr-4 py-2.5 text-sm"
-          />
-        </div>
-        <button type="submit" className="btn-primary px-5 py-2.5 text-xs uppercase tracking-wider">Search</button>
-      </form>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (q.trim()) navigate(`/search?q=${encodeURIComponent(q.trim())}`);
+          }}
+          className="flex gap-2 max-w-md mx-auto"
+        >
+          <div className="relative flex-1">
+            <Search className="w-4 h-4 text-[#6B6B6B] absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <input
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Search dresses, sarees, bags..."
+              className="w-full bg-white text-[#1A1A1A] border border-white/50 rounded-[8px] pl-10 pr-4 py-2.5 text-sm"
+            />
+          </div>
+          <button type="submit" className="btn-primary px-5 py-2.5 text-xs uppercase tracking-wider">Search</button>
+        </form>
+      </PageBanner>
 
-      <div className="mt-10 flex flex-wrap justify-center gap-2">
-        {categories.slice(0, 8).map((c) => (
-          <Link key={c.id} to={`/category/${c.slug}`} className="btn-secondary px-4 py-2 text-xs uppercase tracking-[0.12em]">
-            {c.name}
-          </Link>
-        ))}
+      <div className="max-w-3xl mx-auto px-4 py-14 text-center">
+        <p className="editorial-label text-[#B76E79] mb-5">Popular Departments</p>
+        <div className="flex flex-wrap justify-center gap-2">
+          {categories.slice(0, 8).map((c) => (
+            <Link key={c.id} to={`/category/${c.slug}`} className="btn-secondary px-4 py-2 text-xs uppercase tracking-[0.12em]">
+              {c.name}
+            </Link>
+          ))}
+        </div>
       </div>
     </div>
   );

@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CheckCircle2, Sparkles, TrendingUp, ShieldCheck, Wallet } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
+import { IMAGES } from '../data/images';
+import { PageBanner } from '../components/PageBanner';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { isStrongPassword } from '../utils/security';
 
@@ -43,19 +45,15 @@ export const BecomeSellerPage: React.FC = () => {
 
   return (
     <div>
-      {/* Editorial Hero */}
-      <section className="bg-[#FFF8F9] border-b border-[#F1E3E6] py-16 lg:py-20">
-        <div className="max-w-5xl mx-auto px-4 text-center">
-          <p className="editorial-label text-[#B76E79]">Partner With Us</p>
-          <h1 className="font-serif text-4xl sm:text-5xl text-[#1A1A1A] mt-2">
-            Elevate Your Women’s Brand on Sprinkle Society
-          </h1>
-          <p className="text-base text-[#6B6B6B] mt-4 max-w-2xl mx-auto leading-relaxed">
-            Join Bangladesh’s premier curated women-only fashion, beauty, and lifestyle marketplace. Zero monthly listing
-            fees, nationwide logistics, and dedicated editorial spotlights.
-          </p>
-        </div>
-      </section>
+      {/* Editorial Full-Bleed Background Banner */}
+      <PageBanner
+        eyebrow="Partner With Us"
+        title="Elevate Your Women’s Brand on Sprinkle Society"
+        subtitle="Join Bangladesh’s premier curated women-only fashion, beauty, and lifestyle marketplace. Zero monthly listing fees, nationwide logistics, and dedicated editorial spotlights."
+        image={IMAGES.heroSecond}
+        align="center"
+        breadcrumbs={[{ label: 'Home', to: '/' }, { label: 'Become a Seller' }]}
+      />
 
       {/* Benefits */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">

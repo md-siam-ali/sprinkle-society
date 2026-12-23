@@ -29,6 +29,7 @@ import {
   Tooltip,
 } from 'recharts';
 import { useStore } from '../context/StoreContext';
+import { PageBanner } from '../components/PageBanner';
 import { OrderStatus, Product } from '../types';
 import { IMAGES } from '../data/images';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
@@ -312,34 +313,33 @@ export const SellerDashboardPage: React.FC = () => {
   ];
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#F1E3E6] pb-6 mb-8">
-        <div>
-          <p className="editorial-label text-[#B76E79]">Seller Boutique Hub</p>
-          <h1 className="font-serif text-3xl sm:text-4xl text-[#1A1A1A] mt-1">{currentSeller.name}</h1>
-          <p className="text-xs text-[#6B6B6B] mt-1">
-            Status:{' '}
-            <span className="uppercase font-medium text-[#B76E79]">{currentSeller.status}</span> · Commission Rate:{' '}
-            <strong>{currentSeller.commissionRate}%</strong>
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2.5">
-          <Link
-            to={`/store/${currentSeller.slug}`}
-            className="btn-secondary px-4 py-2 text-xs uppercase tracking-[0.14em] inline-flex items-center gap-1.5"
-          >
-            <ExternalLink className="w-3.5 h-3.5" /> View Storefront
-          </Link>
-          <button
-            type="button"
-            onClick={() => { logout(); navigate('/'); }}
-            className="btn-secondary px-4 py-2 text-xs uppercase tracking-[0.14em] inline-flex items-center gap-1.5"
-          >
-            <LogOut className="w-3.5 h-3.5" /> Sign Out
-          </button>
-        </div>
-      </div>
+    <div>
+      <PageBanner
+        eyebrow="Seller Boutique Hub"
+        title={currentSeller.name}
+        subtitle={`Status: ${currentSeller.status.toUpperCase()} · Commission Rate: ${currentSeller.commissionRate}% · ${currentSeller.followers.toLocaleString()} Followers`}
+        image={currentSeller.bannerImage || IMAGES.bannerEid}
+        compact
+        rightSlot={
+          <div className="flex flex-wrap gap-2.5">
+            <Link
+              to={`/store/${currentSeller.slug}`}
+              className="px-4 py-2.5 rounded-[8px] border border-white/70 bg-white/10 backdrop-blur-sm text-white hover:bg-white hover:text-[#1A1A1A] text-xs uppercase tracking-[0.14em] inline-flex items-center gap-1.5 transition-colors"
+            >
+              <ExternalLink className="w-3.5 h-3.5" /> View Storefront
+            </Link>
+            <button
+              type="button"
+              onClick={() => { logout(); navigate('/'); }}
+              className="px-4 py-2.5 rounded-[8px] border border-white/70 bg-white/10 backdrop-blur-sm text-white hover:bg-white hover:text-[#1A1A1A] text-xs uppercase tracking-[0.14em] inline-flex items-center gap-1.5 transition-colors"
+            >
+              <LogOut className="w-3.5 h-3.5" /> Sign Out
+            </button>
+          </div>
+        }
+      />
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
 
       {/* Pending Approval Notice */}
       {currentSeller.status === 'pending' && (
@@ -1019,6 +1019,7 @@ export const SellerDashboardPage: React.FC = () => {
             </div>
           )}
         </div>
+      </div>
       </div>
     </div>
   );
