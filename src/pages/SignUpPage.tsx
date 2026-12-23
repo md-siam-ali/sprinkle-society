@@ -1,18 +1,29 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { ShoppingBag, Store, CheckCircle2, ArrowLeft } from 'lucide-react';
+import { ShoppingBag, Store, CheckCircle2, ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { BrandLogo } from '../components/BrandLogo';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import { isStrongPassword } from '../utils/security';
+
+function generateSixDigitCode(): string {
+  const arr = new Uint32Array(1);
+  if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+    crypto.getRandomValues(arr);
+    return String(100000 + (arr[0] % 900000));
+  }
+  return String(Math.floor(100000 + Math.random() * 900000));
+}
 
 export const SignUpPage: React.FC = () => {
   const [searchParams] = useSearchParams();
-  const initialRole = searchParams.get('role') === 'seller' ? 'seller' : 'customer';
-  const { registerCustomer, registerSeller, showToast } = useStore();
+  const roleParam = searchParams.get('role');
+  const initialRole = roleParam === 'seller' ? 'seller' : 'customer';
+  const { registerCustomer, registerSeller, currentUser, showToast } = useStore();
   const navigate = useNavigate();
   useDocumentTitle('Create Account');
 
-  const [step, setStep] = useState<'role' | 'form' | 'otp'>(searchParams.get('role') ? 'form' : 'role');
+  const [step, setStep] = useState<'role' | 'form' | 'otp'>(roleParam ? 'form' : 'role');
   const [accountType, setAccountType] = useState<'customer' | 'seller'>(initialRole);
 
   // Common fields
@@ -24,52 +35,85 @@ export const SignUpPage: React.FC = () => {
   const [tradeLicense, setTradeLicense] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [otp, setOtp] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [otpInput, setOtpInput] = useState('');
+  const [issuedOtp, setIssuedOtp] = useState('');
+  const [resendCooldown, setResendCooldown] = useState(0);
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (currentUser) {
+      navigate(
+        currentUser.role === 'admin' ? '/admin' : currentUser.role === 'seller' ? '/seller' : '/account',
+        { replace: true }
+      );
+    }
+  }, [currentUser, navigate]);
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const t = setInterval(() => setResendCooldown((c) => Math.max(0, c - 1)), 1000);
+    return () => clearInterval(t);
+  }, [resendCooldown]);
+
+  const issueVerificationCode = () => {
+    const code = generateSixDigitCode();
+    setIssuedOtp(code);
+    setResendCooldown(30);
+    showToast(`Your Sprinkle Society verification code is ${code}`, 'info');
+  };
 
   const handleFormNext = (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     if (accountType === 'seller' && !storeName.trim()) return setError('Store name is required.');
     if (!name.trim()) return setError(accountType === 'seller' ? 'Owner name is required.' : 'Full name is required.');
-    if (!email.includes('@')) return setError('Please enter a valid email address.');
-    if (phone.trim().length < 10) return setError('Please enter a valid phone number.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return setError('Please enter a valid email address.');
+    if (phone.replace(/\D/g, '').length < 10) return setError('Please enter a valid phone number.');
     if (accountType === 'seller' && !address.trim()) return setError('Business address is required.');
-    if (password.length < 6) return setError('Password must be at least 6 characters.');
+
+    const pwdCheck = isStrongPassword(password);
+    if (!pwdCheck.ok) return setError(pwdCheck.error || 'Please choose a stronger password.');
     if (password !== confirmPassword) return setError('Passwords do not match.');
 
-    showToast('Verification OTP sent! Use demo code 123456.', 'info');
+    issueVerificationCode();
     setStep('otp');
   };
 
-  const handleVerifyOtp = (e: React.FormEvent) => {
+  const handleVerifyOtp = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    if (otp.trim() !== '123456') {
-      return setError('Invalid OTP code. For demo verification, enter 123456.');
+    if (!issuedOtp || otpInput.trim() !== issuedOtp) {
+      return setError('Incorrect verification code. Please check the 6-digit code sent to you or resend a new one.');
     }
 
-    if (accountType === 'customer') {
-      const res = registerCustomer({ name, email, phone, password });
-      if (!res.ok) return setError(res.error || 'Could not create account.');
-      navigate('/account');
-    } else {
-      const res = registerSeller({
-        storeName,
-        ownerName: name,
-        email,
-        phone,
-        address,
-        tradeLicense,
-        password,
-      });
-      if (!res.ok) return setError(res.error || 'Could not submit seller application.');
-      navigate('/seller');
+    setSubmitting(true);
+    try {
+      if (accountType === 'customer') {
+        const res = await registerCustomer({ name, email, phone, password });
+        if (!res.ok) return setError(res.error || 'Could not create account.');
+        navigate('/account', { replace: true });
+      } else {
+        const res = await registerSeller({
+          storeName,
+          ownerName: name,
+          email,
+          phone,
+          address,
+          tradeLicense,
+          password,
+        });
+        if (!res.ok) return setError(res.error || 'Could not submit seller application.');
+        navigate('/seller', { replace: true });
+      }
+    } finally {
+      setSubmitting(false);
     }
   };
 
   return (
-    <div className="min-h-[80vh] bg-[#FFF8F9] py-14 px-4">
+    <div className="min-h-[82vh] bg-[#FFF8F9] py-14 px-4">
       <div className="max-w-lg mx-auto bg-white border border-[#F1E3E6] rounded-[8px] p-8 sm:p-10">
         <div className="text-center mb-8">
           <div className="flex justify-center mb-4">
@@ -117,7 +161,7 @@ export const SignUpPage: React.FC = () => {
               <div>
                 <h2 className="font-serif text-xl text-[#1A1A1A]">I am a Seller</h2>
                 <p className="text-xs text-[#6B6B6B] mt-1">
-                  Open your women’s fashion or beauty boutique, reach thousands of shoppers nationwide, and manage payouts.
+                  Open your women’s fashion or beauty boutique, reach shoppers nationwide, and manage payouts.
                 </p>
               </div>
             </button>
@@ -147,6 +191,7 @@ export const SignUpPage: React.FC = () => {
                 <label className="block text-xs uppercase tracking-[0.12em] text-[#6B6B6B] mb-1">Store / Boutique Name *</label>
                 <input
                   type="text"
+                  required
                   value={storeName}
                   onChange={(e) => setStoreName(e.target.value)}
                   placeholder="e.g. Nila Rose Atelier"
@@ -161,6 +206,7 @@ export const SignUpPage: React.FC = () => {
               </label>
               <input
                 type="text"
+                required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. Sadia Afrin"
@@ -173,6 +219,7 @@ export const SignUpPage: React.FC = () => {
                 <label className="block text-xs uppercase tracking-[0.12em] text-[#6B6B6B] mb-1">Email *</label>
                 <input
                   type="email"
+                  required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
@@ -183,6 +230,7 @@ export const SignUpPage: React.FC = () => {
                 <label className="block text-xs uppercase tracking-[0.12em] text-[#6B6B6B] mb-1">Phone *</label>
                 <input
                   type="tel"
+                  required
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="+880 17XX-XXXXXX"
@@ -197,6 +245,7 @@ export const SignUpPage: React.FC = () => {
                   <label className="block text-xs uppercase tracking-[0.12em] text-[#6B6B6B] mb-1">Business Address *</label>
                   <input
                     type="text"
+                    required
                     value={address}
                     onChange={(e) => setAddress(e.target.value)}
                     placeholder="House, Road, Area, City"
@@ -216,7 +265,7 @@ export const SignUpPage: React.FC = () => {
                   />
                 </div>
                 <p className="text-xs text-[#6B6B6B] bg-[#FFF8F9] border border-[#F1E3E6] rounded-[6px] p-3">
-                  Note: Seller boutiques enter <strong>Pending Approval</strong> status until verified by Sprinkle Society Admin.
+                  Seller accounts start in <strong>Pending Approval</strong> status until verified by Sprinkle Society curation.
                 </p>
               </>
             )}
@@ -224,18 +273,30 @@ export const SignUpPage: React.FC = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs uppercase tracking-[0.12em] text-[#6B6B6B] mb-1">Password *</label>
-                <input
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Min. 6 characters"
-                  className="w-full border border-[#F1E3E6] rounded-[8px] px-3.5 py-2.5 text-sm focus:border-[#B76E79] focus:outline-none"
-                />
+                <div className="relative">
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="8+ chars, letters & numbers"
+                    className="w-full border border-[#F1E3E6] rounded-[8px] pl-3.5 pr-9 py-2.5 text-sm focus:border-[#B76E79] focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#6B6B6B]"
+                    aria-label="Toggle password visibility"
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
               </div>
               <div>
                 <label className="block text-xs uppercase tracking-[0.12em] text-[#6B6B6B] mb-1">Confirm Password *</label>
                 <input
-                  type="password"
+                  type={showPassword ? 'text' : 'password'}
+                  required
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Repeat password"
@@ -250,24 +311,12 @@ export const SignUpPage: React.FC = () => {
               Continue to Verification
             </button>
 
-            {accountType === 'customer' && (
-              <div className="pt-2 grid grid-cols-2 gap-3">
-                <button
-                  type="button"
-                  onClick={() => showToast('Google Sign-Up UI ready — complete the form to register locally.', 'info')}
-                  className="btn-secondary py-2 text-xs"
-                >
-                  Continue with Google
-                </button>
-                <button
-                  type="button"
-                  onClick={() => showToast('Facebook Sign-Up UI ready — complete the form to register locally.', 'info')}
-                  className="btn-secondary py-2 text-xs"
-                >
-                  Continue with Facebook
-                </button>
-              </div>
-            )}
+            <p className="text-center text-xs text-[#6B6B6B] pt-2">
+              Already registered?{' '}
+              <Link to="/login" className="text-[#B76E79] font-medium hover:underline">
+                Sign In
+              </Link>
+            </p>
           </form>
         )}
 
@@ -278,27 +327,40 @@ export const SignUpPage: React.FC = () => {
               <CheckCircle2 className="w-6 h-6" />
             </div>
             <p className="text-sm text-[#6B6B6B]">
-              We sent a 6-digit verification code to <strong className="text-[#1A1A1A]">{email}</strong> and{' '}
+              Enter the 6-digit verification code sent to <strong className="text-[#1A1A1A]">{email}</strong> and{' '}
               <strong className="text-[#1A1A1A]">{phone}</strong>.
-            </p>
-            <p className="text-xs text-[#B76E79] bg-[#FFF8F9] border border-[#F1E3E6] rounded-[6px] py-2">
-              Demo Verification OTP: <strong>123456</strong>
             </p>
             <input
               type="text"
+              inputMode="numeric"
               maxLength={6}
-              value={otp}
-              onChange={(e) => setOtp(e.target.value)}
-              placeholder="Enter 6-digit OTP"
+              value={otpInput}
+              onChange={(e) => setOtpInput(e.target.value.replace(/\D/g, ''))}
+              placeholder="000000"
               className="w-48 mx-auto text-center tracking-[0.4em] font-medium text-lg border border-[#F1E3E6] rounded-[8px] px-4 py-3 focus:border-[#B76E79] focus:outline-none"
             />
             {error && <p className="text-xs text-rose-700">{error}</p>}
-            <button type="submit" className="w-full btn-primary py-3 text-xs uppercase tracking-[0.18em]">
-              Verify & Complete Registration
+            <button
+              type="submit"
+              disabled={submitting}
+              className="w-full btn-primary py-3 text-xs uppercase tracking-[0.18em]"
+            >
+              {submitting ? 'Creating Account...' : 'Verify & Complete Registration'}
             </button>
-            <button type="button" onClick={() => setStep('form')} className="text-xs text-[#6B6B6B] hover:underline">
-              Back to details
-            </button>
+            <div className="flex items-center justify-center gap-4 text-xs">
+              <button
+                type="button"
+                disabled={resendCooldown > 0}
+                onClick={issueVerificationCode}
+                className="text-[#B76E79] hover:underline disabled:opacity-50"
+              >
+                {resendCooldown > 0 ? `Resend code in ${resendCooldown}s` : 'Resend Code'}
+              </button>
+              <span className="text-[#F1E3E6]">|</span>
+              <button type="button" onClick={() => setStep('form')} className="text-[#6B6B6B] hover:underline">
+                Edit details
+              </button>
+            </div>
           </form>
         )}
       </div>

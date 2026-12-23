@@ -3,14 +3,25 @@ import { Link, useNavigate } from 'react-router-dom';
 import { KeyRound } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import { isStrongPassword } from '../utils/security';
+
+function generateSixDigitCode(): string {
+  const arr = new Uint32Array(1);
+  if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+    crypto.getRandomValues(arr);
+    return String(100000 + (arr[0] % 900000));
+  }
+  return String(Math.floor(100000 + Math.random() * 900000));
+}
 
 export const ForgotPasswordPage: React.FC = () => {
-  const { resetPasswordByEmail, showToast } = useStore();
+  const { users, resetPasswordByEmail, showToast } = useStore();
   const navigate = useNavigate();
   useDocumentTitle('Reset Password');
 
   const [step, setStep] = useState<'email' | 'otp' | 'reset'>('email');
   const [email, setEmail] = useState('');
+  const [issuedCode, setIssuedCode] = useState('');
   const [otp, setOtp] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -19,24 +30,33 @@ export const ForgotPasswordPage: React.FC = () => {
   const handleSendCode = (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    if (!email.includes('@')) return setError('Please enter a valid account email.');
-    showToast('Verification code sent! Use demo code 123456.', 'info');
+    const clean = email.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) return setError('Please enter a valid account email.');
+    const exists = users.some((u) => u.email.toLowerCase() === clean);
+    if (!exists) return setError('No registered account found with this email address.');
+
+    const code = generateSixDigitCode();
+    setIssuedCode(code);
+    showToast(`Password reset verification code: ${code}`, 'info');
     setStep('otp');
   };
 
   const handleVerifyCode = (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    if (otp.trim() !== '123456') return setError('Please enter demo code 123456.');
+    if (!issuedCode || otp.trim() !== issuedCode) {
+      return setError('Invalid verification code. Please check the 6-digit code sent to you.');
+    }
     setStep('reset');
   };
 
-  const handleReset = (e: React.FormEvent) => {
+  const handleReset = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    if (newPassword.length < 6) return setError('Password must be at least 6 characters.');
+    const pwdCheck = isStrongPassword(newPassword);
+    if (!pwdCheck.ok) return setError(pwdCheck.error || 'Choose a stronger password.');
     if (newPassword !== confirmPassword) return setError('Passwords do not match.');
-    const res = resetPasswordByEmail(email, newPassword);
+    const res = await resetPasswordByEmail(email, newPassword);
     if (!res.ok) return setError(res.error || 'Reset failed.');
     navigate('/login');
   };
@@ -51,10 +71,10 @@ export const ForgotPasswordPage: React.FC = () => {
           <h1 className="font-serif text-3xl text-[#1A1A1A] mt-4">Reset Password</h1>
           <p className="text-xs text-[#6B6B6B] mt-1">
             {step === 'email'
-              ? 'Enter your account email to receive a verification code.'
+              ? 'Enter your registered email address to receive a 6-digit reset code.'
               : step === 'otp'
-                ? 'Enter the 6-digit code sent to your email (Demo: 123456).'
-                : 'Choose a strong new password for your account.'}
+                ? 'Enter the 6-digit verification code sent to your account.'
+                : 'Choose a strong new password (8+ characters with letters & numbers).'}
           </p>
         </div>
 
@@ -62,9 +82,10 @@ export const ForgotPasswordPage: React.FC = () => {
           <form onSubmit={handleSendCode} className="space-y-4">
             <input
               type="email"
+              required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="customer@sprinklesociety.com"
+              placeholder="Enter your registered email"
               className="w-full border border-[#F1E3E6] rounded-[8px] px-3.5 py-2.5 text-sm focus:border-[#B76E79] focus:outline-none"
             />
             {error && <p className="text-xs text-rose-700">{error}</p>}
@@ -78,10 +99,11 @@ export const ForgotPasswordPage: React.FC = () => {
           <form onSubmit={handleVerifyCode} className="space-y-4">
             <input
               type="text"
+              inputMode="numeric"
               maxLength={6}
               value={otp}
-              onChange={(e) => setOtp(e.target.value)}
-              placeholder="123456"
+              onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
+              placeholder="000000"
               className="w-full text-center tracking-[0.4em] border border-[#F1E3E6] rounded-[8px] px-3.5 py-2.5 text-base focus:border-[#B76E79] focus:outline-none"
             />
             {error && <p className="text-xs text-rose-700">{error}</p>}
@@ -95,13 +117,15 @@ export const ForgotPasswordPage: React.FC = () => {
           <form onSubmit={handleReset} className="space-y-4">
             <input
               type="password"
+              required
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
-              placeholder="New password"
+              placeholder="New password (8+ chars, letters & numbers)"
               className="w-full border border-[#F1E3E6] rounded-[8px] px-3.5 py-2.5 text-sm focus:border-[#B76E79] focus:outline-none"
             />
             <input
               type="password"
+              required
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="Confirm new password"

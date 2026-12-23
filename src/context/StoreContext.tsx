@@ -33,6 +33,16 @@ import {
   INITIAL_USERS,
 } from '../data/seedData';
 import { generateId, getEffectivePrice, slugify } from '../utils/format';
+import {
+  clearAuthSession,
+  getLoginLockoutRemainingMs,
+  hashPassword,
+  loadAuthSession,
+  recordFailedLoginAttempt,
+  resetLoginAttempts,
+  saveAuthSession,
+  verifyPassword,
+} from '../utils/security';
 
 const STORAGE_KEY = 'sprinkle_society_state_v1';
 
@@ -65,13 +75,16 @@ interface PersistedState {
 }
 
 function loadInitialState(): PersistedState {
+  const activeSession = loadAuthSession();
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) {
       const parsed = JSON.parse(saved) as Partial<PersistedState>;
+      const users = parsed.users?.length ? parsed.users : INITIAL_USERS;
+      const validSessionUser = activeSession && users.some((u) => u.id === activeSession.userId && !u.isBlocked);
       return {
-        users: parsed.users?.length ? parsed.users : INITIAL_USERS,
-        currentUserId: parsed.currentUserId ?? null,
+        users,
+        currentUserId: validSessionUser ? activeSession.userId : null,
         sellers: parsed.sellers?.length ? parsed.sellers : INITIAL_SELLERS,
         categories: parsed.categories?.length ? parsed.categories : INITIAL_CATEGORIES,
         products: parsed.products?.length ? parsed.products : INITIAL_PRODUCTS,
@@ -94,9 +107,11 @@ function loadInitialState(): PersistedState {
   } catch {
     // ignore storage parse error
   }
+  const validInitialSession =
+    activeSession && INITIAL_USERS.some((u) => u.id === activeSession.userId && !u.isBlocked);
   return {
     users: INITIAL_USERS,
-    currentUserId: null,
+    currentUserId: validInitialSession ? activeSession.userId : null,
     sellers: INITIAL_SELLERS,
     categories: INITIAL_CATEGORIES,
     products: INITIAL_PRODUCTS,
@@ -125,13 +140,17 @@ interface StoreContextValue extends PersistedState {
   dismissToast: (id: string) => void;
 
   // Auth
-  login: (identifier: string, password: string) => { ok: boolean; error?: string; user?: User };
+  login: (
+    identifier: string,
+    password: string,
+    rememberMe?: boolean
+  ) => Promise<{ ok: boolean; error?: string; user?: User }>;
   logout: () => void;
-  registerCustomer: (data: { name: string; email: string; phone: string; password: string }) => {
+  registerCustomer: (data: { name: string; email: string; phone: string; password: string }) => Promise<{
     ok: boolean;
     error?: string;
     user?: User;
-  };
+  }>;
   registerSeller: (data: {
     storeName: string;
     ownerName: string;
@@ -140,9 +159,13 @@ interface StoreContextValue extends PersistedState {
     address: string;
     tradeLicense?: string;
     password: string;
-  }) => { ok: boolean; error?: string; user?: User };
-  resetPasswordByEmail: (email: string, newPassword: string) => { ok: boolean; error?: string };
-  updateCurrentUserProfile: (patch: Partial<Pick<User, 'name' | 'email' | 'phone' | 'avatar' | 'password'>>) => void;
+  }) => Promise<{ ok: boolean; error?: string; user?: User }>;
+  resetPasswordByEmail: (email: string, newPassword: string) => Promise<{ ok: boolean; error?: string }>;
+  changeCurrentUserPassword: (
+    currentPassword: string,
+    newPassword: string
+  ) => Promise<{ ok: boolean; error?: string }>;
+  updateCurrentUserProfile: (patch: Partial<Pick<User, 'name' | 'email' | 'phone' | 'avatar'>>) => void;
 
   // Addresses
   addAddress: (addr: Omit<Address, 'id'>) => void;
@@ -225,9 +248,31 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [state, setState] = useState<PersistedState>(loadInitialState);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
+  // Upgrade any unhashed legacy seed passwords to SHA-256 hashes immediately
+  useEffect(() => {
+    const hasPlaintext = state.users.some((u) => !u.password.startsWith('sha256:'));
+    if (!hasPlaintext) return;
+    let cancelled = false;
+    Promise.all(
+      state.users.map(async (u) => ({
+        ...u,
+        password: u.password.startsWith('sha256:') ? u.password : await hashPassword(u.password),
+      }))
+    ).then((hashedUsers) => {
+      if (!cancelled) {
+        setState((prev) => ({ ...prev, users: hashedUsers }));
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [state.users]);
+
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      // Never persist currentUserId in the public catalog blob; auth lives only in the session token
+      const { currentUserId: _omit, ...persistable } = state;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(persistable));
     } catch {
       // ignore quota error
     }
@@ -266,44 +311,77 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   }, []);
 
   // Auth
-  const login: StoreContextValue['login'] = (identifier, password) => {
-    const clean = identifier.trim().toLowerCase();
-    const found = state.users.find(
-      (u) =>
-        (u.email.toLowerCase() === clean || u.phone.replace(/\s|-/g, '') === clean.replace(/\s|-/g, '')) &&
-        u.password === password
-    );
-    if (!found) {
-      return { ok: false, error: 'Invalid email/phone or password. Please try again.' };
+  const login: StoreContextValue['login'] = async (identifier, password, rememberMe = true) => {
+    const lockoutMs = getLoginLockoutRemainingMs();
+    if (lockoutMs > 0) {
+      const secs = Math.ceil(lockoutMs / 1000);
+      return {
+        ok: false,
+        error: `Too many failed sign-in attempts. Please wait ${secs} seconds before trying again.`,
+      };
     }
+
+    const clean = identifier.trim().toLowerCase();
+    const cleanPhone = clean.replace(/\s|-/g, '');
+    const found = state.users.find(
+      (u) => u.email.toLowerCase() === clean || u.phone.replace(/\s|-/g, '') === cleanPhone
+    );
+
+    const passwordMatches = found ? await verifyPassword(password, found.password) : false;
+
+    if (!found || !passwordMatches) {
+      const attempt = recordFailedLoginAttempt();
+      if (attempt.locked) {
+        return {
+          ok: false,
+          error: 'Too many failed attempts. Sign-in is temporarily locked for 60 seconds.',
+        };
+      }
+      return {
+        ok: false,
+        error: `Invalid email/phone or password (${attempt.remainingAttempts} attempt${attempt.remainingAttempts === 1 ? '' : 's'} remaining).`,
+      };
+    }
+
     if (found.isBlocked) {
       return { ok: false, error: 'This account has been suspended. Please contact concierge support.' };
     }
+
+    resetLoginAttempts();
+    saveAuthSession(found.id, found.role, rememberMe);
     setState((prev) => ({ ...prev, currentUserId: found.id }));
     showToast(`Welcome back, ${found.name.split(' ')[0]}!`);
     return { ok: true, user: found };
   };
 
   const logout = () => {
+    clearAuthSession();
     setState((prev) => ({ ...prev, currentUserId: null }));
     showToast('You have signed out safely.', 'info');
   };
 
-  const registerCustomer: StoreContextValue['registerCustomer'] = ({ name, email, phone, password }) => {
-    if (state.users.some((u) => u.email.toLowerCase() === email.trim().toLowerCase())) {
-      return { ok: false, error: 'An account with this email already exists.' };
+  const registerCustomer: StoreContextValue['registerCustomer'] = async ({ name, email, phone, password }) => {
+    const normalizedEmail = email.trim().toLowerCase();
+    const normalizedPhone = phone.replace(/\s|-/g, '');
+    if (state.users.some((u) => u.email.toLowerCase() === normalizedEmail)) {
+      return { ok: false, error: 'An account with this email already exists. Please sign in instead.' };
     }
+    if (state.users.some((u) => u.phone.replace(/\s|-/g, '') === normalizedPhone)) {
+      return { ok: false, error: 'An account with this phone number already exists.' };
+    }
+    const hashedPassword = await hashPassword(password);
     const newUser: User = {
       id: generateId('user'),
       role: 'customer',
       name: name.trim(),
-      email: email.trim().toLowerCase(),
+      email: normalizedEmail,
       phone: phone.trim(),
-      password,
+      password: hashedPassword,
       joinedAt: new Date().toISOString().slice(0, 10),
       rewardPoints: 200,
       addresses: [],
     };
+    saveAuthSession(newUser.id, newUser.role, true);
     setState((prev) => ({
       ...prev,
       users: [...prev.users, newUser],
@@ -326,7 +404,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return { ok: true, user: newUser };
   };
 
-  const registerSeller: StoreContextValue['registerSeller'] = ({
+  const registerSeller: StoreContextValue['registerSeller'] = async ({
     storeName,
     ownerName,
     email,
@@ -335,9 +413,11 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     tradeLicense,
     password,
   }) => {
-    if (state.users.some((u) => u.email.toLowerCase() === email.trim().toLowerCase())) {
-      return { ok: false, error: 'An account with this email already exists.' };
+    const normalizedEmail = email.trim().toLowerCase();
+    if (state.users.some((u) => u.email.toLowerCase() === normalizedEmail)) {
+      return { ok: false, error: 'An account with this email already exists. Please sign in instead.' };
     }
+    const hashedPassword = await hashPassword(password);
     const userId = generateId('user-seller');
     const sellerId = generateId('seller');
     const initials = storeName
@@ -353,7 +433,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       ownerUserId: userId,
       name: storeName.trim(),
       ownerName: ownerName.trim(),
-      email: email.trim().toLowerCase(),
+      email: normalizedEmail,
       phone: phone.trim(),
       address: address.trim(),
       tradeLicense: tradeLicense?.trim(),
@@ -381,15 +461,16 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       id: userId,
       role: 'seller',
       name: ownerName.trim(),
-      email: email.trim().toLowerCase(),
+      email: normalizedEmail,
       phone: phone.trim(),
-      password,
+      password: hashedPassword,
       joinedAt: new Date().toISOString().slice(0, 10),
       rewardPoints: 0,
       sellerId,
       addresses: [],
     };
 
+    saveAuthSession(newUser.id, newUser.role, true);
     setState((prev) => ({
       ...prev,
       users: [...prev.users, newUser],
@@ -422,15 +503,32 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return { ok: true, user: newUser };
   };
 
-  const resetPasswordByEmail: StoreContextValue['resetPasswordByEmail'] = (email, newPassword) => {
+  const resetPasswordByEmail: StoreContextValue['resetPasswordByEmail'] = async (email, newPassword) => {
     const clean = email.trim().toLowerCase();
     const exists = state.users.some((u) => u.email.toLowerCase() === clean);
     if (!exists) return { ok: false, error: 'No account found with that email address.' };
+    const hashed = await hashPassword(newPassword);
     setState((prev) => ({
       ...prev,
-      users: prev.users.map((u) => (u.email.toLowerCase() === clean ? { ...u, password: newPassword } : u)),
+      users: prev.users.map((u) => (u.email.toLowerCase() === clean ? { ...u, password: hashed } : u)),
     }));
     showToast('Password updated successfully. You may now sign in.');
+    return { ok: true };
+  };
+
+  const changeCurrentUserPassword: StoreContextValue['changeCurrentUserPassword'] = async (
+    currentPassword,
+    newPassword
+  ) => {
+    if (!currentUser) return { ok: false, error: 'Not signed in.' };
+    const matches = await verifyPassword(currentPassword, currentUser.password);
+    if (!matches) return { ok: false, error: 'Current password is incorrect.' };
+    const hashed = await hashPassword(newPassword);
+    setState((prev) => ({
+      ...prev,
+      users: prev.users.map((u) => (u.id === currentUser.id ? { ...u, password: hashed } : u)),
+    }));
+    showToast('Password changed securely.');
     return { ok: true };
   };
 
@@ -1174,6 +1272,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         registerCustomer,
         registerSeller,
         resetPasswordByEmail,
+        changeCurrentUserPassword,
         updateCurrentUserProfile,
         addAddress,
         updateAddress,

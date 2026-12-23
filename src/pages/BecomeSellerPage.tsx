@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { CheckCircle2, Sparkles, TrendingUp, ShieldCheck, Wallet } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import { isStrongPassword } from '../utils/security';
 
 export const BecomeSellerPage: React.FC = () => {
   const { registerSeller } = useStore();
@@ -18,15 +19,16 @@ export const BecomeSellerPage: React.FC = () => {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     if (!storeName.trim() || !ownerName.trim() || !email.includes('@') || phone.length < 10 || !address.trim()) {
       return setError('Please complete all required boutique details.');
     }
-    if (password.length < 6) return setError('Password must be at least 6 characters.');
+    const pwdCheck = isStrongPassword(password);
+    if (!pwdCheck.ok) return setError(pwdCheck.error || 'Please choose a stronger password.');
 
-    const res = registerSeller({
+    const res = await registerSeller({
       storeName,
       ownerName,
       email,

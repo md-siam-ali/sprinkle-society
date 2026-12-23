@@ -33,6 +33,7 @@ import { FAQItem, OrderStatus } from '../types';
 import { IMAGES } from '../data/images';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { formatBDT, formatDate } from '../utils/format';
+import { isStrongPassword } from '../utils/security';
 
 type AdminTab =
   | 'overview'
@@ -91,6 +92,7 @@ export const AdminDashboardPage: React.FC = () => {
     deleteFaq,
     toggleReviewVisibility,
     updateSiteSettings,
+    changeCurrentUserPassword,
     showToast,
   } = useStore();
 
@@ -133,6 +135,9 @@ export const AdminDashboardPage: React.FC = () => {
 
   // Site settings draft
   const [settingsDraft, setSettingsDraft] = useState(siteSettings);
+  const [adminCurPwd, setAdminCurPwd] = useState('');
+  const [adminNewPwd, setAdminNewPwd] = useState('');
+  const [adminPwdErr, setAdminPwdErr] = useState('');
 
   const customers = useMemo(() => users.filter((u) => u.role === 'customer'), [users]);
   const totalSales = useMemo(
@@ -957,65 +962,116 @@ export const AdminDashboardPage: React.FC = () => {
 
           {/* 12. SITE SETTINGS */}
           {activeTab === 'settings' && (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                updateSiteSettings(settingsDraft);
-              }}
-              className="bg-white border border-[#F1E3E6] rounded-[8px] p-6 space-y-5 max-w-2xl"
-            >
-              <h2 className="font-serif text-2xl text-[#1A1A1A]">Global Site & SEO Settings</h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-                <div>
-                  <label className="block text-xs text-[#6B6B6B] mb-1">Site Name</label>
-                  <input value={settingsDraft.siteName} onChange={(e) => setSettingsDraft({ ...settingsDraft, siteName: e.target.value })} className="w-full border border-[#F1E3E6] rounded-[8px] px-3 py-2" />
-                </div>
-                <div>
-                  <label className="block text-xs text-[#6B6B6B] mb-1">Contact Phone</label>
-                  <input value={settingsDraft.contactPhone} onChange={(e) => setSettingsDraft({ ...settingsDraft, contactPhone: e.target.value })} className="w-full border border-[#F1E3E6] rounded-[8px] px-3 py-2" />
-                </div>
-                <div className="sm:col-span-2">
-                  <label className="block text-xs text-[#6B6B6B] mb-1">Top Announcement Bar Text</label>
-                  <input value={settingsDraft.announcementText} onChange={(e) => setSettingsDraft({ ...settingsDraft, announcementText: e.target.value })} className="w-full border border-[#F1E3E6] rounded-[8px] px-3 py-2" />
-                </div>
-                <div>
-                  <label className="block text-xs text-[#6B6B6B] mb-1">Dhaka Delivery Charge (৳)</label>
-                  <input type="number" value={settingsDraft.defaultDeliveryDhaka} onChange={(e) => setSettingsDraft({ ...settingsDraft, defaultDeliveryDhaka: Number(e.target.value) })} className="w-full border border-[#F1E3E6] rounded-[8px] px-3 py-2" />
-                </div>
-                <div>
-                  <label className="block text-xs text-[#6B6B6B] mb-1">Free Delivery Threshold (৳)</label>
-                  <input type="number" value={settingsDraft.freeDeliveryThreshold} onChange={(e) => setSettingsDraft({ ...settingsDraft, freeDeliveryThreshold: Number(e.target.value) })} className="w-full border border-[#F1E3E6] rounded-[8px] px-3 py-2" />
-                </div>
-                <div className="sm:col-span-2">
-                  <label className="block text-xs text-[#6B6B6B] mb-2">Active Payment Gateways</label>
-                  <div className="flex flex-wrap gap-4 text-xs">
-                    {(['cod', 'bkash', 'nagad', 'card'] as const).map((key) => (
-                      <label key={key} className="inline-flex items-center gap-1.5 uppercase cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={settingsDraft.paymentMethods[key]}
-                          onChange={(e) =>
-                            setSettingsDraft({
-                              ...settingsDraft,
-                              paymentMethods: { ...settingsDraft.paymentMethods, [key]: e.target.checked },
-                            })
-                          }
-                          className="accent-[#B76E79]"
-                        />
-                        {key}
-                      </label>
-                    ))}
+            <div className="space-y-6 max-w-2xl">
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  updateSiteSettings(settingsDraft);
+                }}
+                className="bg-white border border-[#F1E3E6] rounded-[8px] p-6 space-y-5"
+              >
+                <h2 className="font-serif text-2xl text-[#1A1A1A]">Global Site & SEO Settings</h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                  <div>
+                    <label className="block text-xs text-[#6B6B6B] mb-1">Site Name</label>
+                    <input value={settingsDraft.siteName} onChange={(e) => setSettingsDraft({ ...settingsDraft, siteName: e.target.value })} className="w-full border border-[#F1E3E6] rounded-[8px] px-3 py-2" />
+                  </div>
+                  <div>
+                    <label className="block text-xs text-[#6B6B6B] mb-1">Contact Phone</label>
+                    <input value={settingsDraft.contactPhone} onChange={(e) => setSettingsDraft({ ...settingsDraft, contactPhone: e.target.value })} className="w-full border border-[#F1E3E6] rounded-[8px] px-3 py-2" />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs text-[#6B6B6B] mb-1">Top Announcement Bar Text</label>
+                    <input value={settingsDraft.announcementText} onChange={(e) => setSettingsDraft({ ...settingsDraft, announcementText: e.target.value })} className="w-full border border-[#F1E3E6] rounded-[8px] px-3 py-2" />
+                  </div>
+                  <div>
+                    <label className="block text-xs text-[#6B6B6B] mb-1">Dhaka Delivery Charge (৳)</label>
+                    <input type="number" value={settingsDraft.defaultDeliveryDhaka} onChange={(e) => setSettingsDraft({ ...settingsDraft, defaultDeliveryDhaka: Number(e.target.value) })} className="w-full border border-[#F1E3E6] rounded-[8px] px-3 py-2" />
+                  </div>
+                  <div>
+                    <label className="block text-xs text-[#6B6B6B] mb-1">Free Delivery Threshold (৳)</label>
+                    <input type="number" value={settingsDraft.freeDeliveryThreshold} onChange={(e) => setSettingsDraft({ ...settingsDraft, freeDeliveryThreshold: Number(e.target.value) })} className="w-full border border-[#F1E3E6] rounded-[8px] px-3 py-2" />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs text-[#6B6B6B] mb-2">Active Payment Gateways</label>
+                    <div className="flex flex-wrap gap-4 text-xs">
+                      {(['cod', 'bkash', 'nagad', 'card'] as const).map((key) => (
+                        <label key={key} className="inline-flex items-center gap-1.5 uppercase cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={settingsDraft.paymentMethods[key]}
+                            onChange={(e) =>
+                              setSettingsDraft({
+                                ...settingsDraft,
+                                paymentMethods: { ...settingsDraft.paymentMethods, [key]: e.target.checked },
+                              })
+                            }
+                            className="accent-[#B76E79]"
+                          />
+                          {key}
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs text-[#6B6B6B] mb-1">SEO Meta Title</label>
+                    <input value={settingsDraft.seoTitle} onChange={(e) => setSettingsDraft({ ...settingsDraft, seoTitle: e.target.value })} className="w-full border border-[#F1E3E6] rounded-[8px] px-3 py-2" />
                   </div>
                 </div>
-                <div className="sm:col-span-2">
-                  <label className="block text-xs text-[#6B6B6B] mb-1">SEO Meta Title</label>
-                  <input value={settingsDraft.seoTitle} onChange={(e) => setSettingsDraft({ ...settingsDraft, seoTitle: e.target.value })} className="w-full border border-[#F1E3E6] rounded-[8px] px-3 py-2" />
+                <button type="submit" className="btn-primary px-6 py-2.5 text-xs uppercase tracking-[0.16em]">
+                  Save Site Settings
+                </button>
+              </form>
+
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  setAdminPwdErr('');
+                  const check = isStrongPassword(adminNewPwd);
+                  if (!check.ok) {
+                    setAdminPwdErr(check.error || 'Choose a stronger password.');
+                    return;
+                  }
+                  const res = await changeCurrentUserPassword(adminCurPwd, adminNewPwd);
+                  if (!res.ok) {
+                    setAdminPwdErr(res.error || 'Could not update password.');
+                    return;
+                  }
+                  setAdminCurPwd('');
+                  setAdminNewPwd('');
+                }}
+                className="bg-white border border-[#F1E3E6] rounded-[8px] p-6 space-y-4"
+              >
+                <h2 className="font-serif text-xl text-[#1A1A1A]">Admin Security & Password</h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                  <div>
+                    <label className="block text-xs text-[#6B6B6B] mb-1">Current Admin Password</label>
+                    <input
+                      type="password"
+                      required
+                      value={adminCurPwd}
+                      onChange={(e) => setAdminCurPwd(e.target.value)}
+                      className="w-full border border-[#F1E3E6] rounded-[8px] px-3 py-2"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs text-[#6B6B6B] mb-1">New Admin Password</label>
+                    <input
+                      type="password"
+                      required
+                      value={adminNewPwd}
+                      onChange={(e) => setAdminNewPwd(e.target.value)}
+                      placeholder="8+ chars, letters & numbers"
+                      className="w-full border border-[#F1E3E6] rounded-[8px] px-3 py-2"
+                    />
+                  </div>
                 </div>
-              </div>
-              <button type="submit" className="btn-primary px-6 py-2.5 text-xs uppercase tracking-[0.16em]">
-                Save Site Settings
-              </button>
-            </form>
+                {adminPwdErr && <p className="text-xs text-rose-700">{adminPwdErr}</p>}
+                <button type="submit" className="btn-secondary px-6 py-2.5 text-xs uppercase tracking-[0.16em]">
+                  Update Admin Password
+                </button>
+              </form>
+            </div>
           )}
         </div>
       </div>

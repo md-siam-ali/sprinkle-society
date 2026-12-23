@@ -20,6 +20,7 @@ import { useStore } from '../context/StoreContext';
 import { ProductCard } from '../components/ProductCard';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { formatBDT, formatDate } from '../utils/format';
+import { isStrongPassword } from '../utils/security';
 
 type TabKey = 'overview' | 'orders' | 'wishlist' | 'reviews' | 'addresses' | 'rewards' | 'notifications' | 'profile';
 
@@ -46,6 +47,7 @@ export const CustomerDashboardPage: React.FC = () => {
     addAddress,
     deleteAddress,
     updateCurrentUserProfile,
+    changeCurrentUserPassword,
     markNotificationRead,
     markAllNotificationsRead,
     showToast,
@@ -70,7 +72,9 @@ export const CustomerDashboardPage: React.FC = () => {
   const [profName, setProfName] = useState(currentUser?.name || '');
   const [profEmail, setProfEmail] = useState(currentUser?.email || '');
   const [profPhone, setProfPhone] = useState(currentUser?.phone || '');
+  const [curPwd, setCurPwd] = useState('');
   const [newPwd, setNewPwd] = useState('');
+  const [pwdErr, setPwdErr] = useState('');
 
   // Review Write / Edit
   const [reviewProdId, setReviewProdId] = useState('');
@@ -122,15 +126,32 @@ export const CustomerDashboardPage: React.FC = () => {
     setAddrArea('');
   };
 
-  const handleSaveProfile = (e: React.FormEvent) => {
+  const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
+    setPwdErr('');
     updateCurrentUserProfile({
       name: profName.trim(),
       email: profEmail.trim(),
       phone: profPhone.trim(),
-      ...(newPwd.length >= 6 ? { password: newPwd } : {}),
     });
-    setNewPwd('');
+    if (newPwd) {
+      if (!curPwd) {
+        setPwdErr('Please enter your current password to set a new password.');
+        return;
+      }
+      const check = isStrongPassword(newPwd);
+      if (!check.ok) {
+        setPwdErr(check.error || 'Choose a stronger password.');
+        return;
+      }
+      const res = await changeCurrentUserPassword(curPwd, newPwd);
+      if (!res.ok) {
+        setPwdErr(res.error || 'Failed to update password.');
+        return;
+      }
+      setCurPwd('');
+      setNewPwd('');
+    }
   };
 
   const handleReviewSubmit = (e: React.FormEvent) => {
@@ -714,17 +735,33 @@ export const CustomerDashboardPage: React.FC = () => {
                   className="w-full border border-[#F1E3E6] rounded-[8px] px-3.5 py-2.5 text-sm"
                 />
               </div>
-              <div>
-                <label className="block text-xs uppercase tracking-[0.12em] text-[#6B6B6B] mb-1">
-                  New Password (leave blank to keep current)
-                </label>
-                <input
-                  type="password"
-                  value={newPwd}
-                  onChange={(e) => setNewPwd(e.target.value)}
-                  placeholder="Min. 6 characters"
-                  className="w-full border border-[#F1E3E6] rounded-[8px] px-3.5 py-2.5 text-sm"
-                />
+              <div className="pt-3 border-t border-[#F1E3E6] space-y-3">
+                <p className="text-xs uppercase tracking-[0.14em] text-[#B76E79]">Change Password (Optional)</p>
+                <div>
+                  <label className="block text-xs uppercase tracking-[0.12em] text-[#6B6B6B] mb-1">
+                    Current Password
+                  </label>
+                  <input
+                    type="password"
+                    value={curPwd}
+                    onChange={(e) => setCurPwd(e.target.value)}
+                    placeholder="Enter current password"
+                    className="w-full border border-[#F1E3E6] rounded-[8px] px-3.5 py-2.5 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs uppercase tracking-[0.12em] text-[#6B6B6B] mb-1">
+                    New Password
+                  </label>
+                  <input
+                    type="password"
+                    value={newPwd}
+                    onChange={(e) => setNewPwd(e.target.value)}
+                    placeholder="8+ chars with letters & numbers"
+                    className="w-full border border-[#F1E3E6] rounded-[8px] px-3.5 py-2.5 text-sm"
+                  />
+                </div>
+                {pwdErr && <p className="text-xs text-rose-700">{pwdErr}</p>}
               </div>
               <button type="submit" className="btn-primary px-6 py-2.5 text-xs uppercase tracking-[0.16em]">
                 Save Profile Settings
