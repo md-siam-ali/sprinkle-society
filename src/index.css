@@ -1,0 +1,99 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Playfair Display", Georgia, Cambria, "Times New Roman", serif;
+  --font-sans: "Jost", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --color-rose-brand: #B76E79;
+  --color-rose-dark: #9B5862;
+  --color-rose-light: #FFF8F9;
+  --color-rose-tint: #FBF1F3;
+  --color-rose-border: #F1E3E6;
+  --color-ink: #1A1A1A;
+  --color-ink-muted: #6B6B6B;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: #1A1A1A;
+    background-color: #FFFFFF;
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4, .font-editorial {
+    font-family: var(--font-serif);
+  }
+
+  *:focus-visible {
+    outline: 2px solid #B76E79;
+    outline-offset: 2px;
+  }
+}
+
+/* Custom subtle editorial utilities */
+.btn-primary {
+  background-color: #B76E79;
+  color: #FFFFFF;
+  border: 1px solid #B76E79;
+  border-radius: 8px;
+  transition: background-color 200ms ease, border-color 200ms ease, transform 150ms ease;
+}
+.btn-primary:hover:not(:disabled) {
+  background-color: #9B5862;
+  border-color: #9B5862;
+}
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  background-color: #FFFFFF;
+  color: #B76E79;
+  border: 1px solid #B76E79;
+  border-radius: 8px;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+.btn-secondary:hover:not(:disabled) {
+  background-color: #FFF8F9;
+  color: #9B5862;
+  border-color: #9B5862;
+}
+
+.editorial-label {
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+.editorial-fade {
+  animation: fadeSlideUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Subtle custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #FFF8F9;
+}
+::-webkit-scrollbar-thumb {
+  background: #E2C7CC;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #B76E79;
+}
